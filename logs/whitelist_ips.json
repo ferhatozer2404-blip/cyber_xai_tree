@@ -1,0 +1,23 @@
+[
+  {
+    "ip": "192.168.1.10",
+    "label": "Kurumsal Ağ Geçidi / Güvenli Sunucu",
+    "isPrivate": true,
+    "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+    "addedAt": "2026-11-22T00:00:00.000Z"
+  },
+  {
+    "ip": "10.0.0.5",
+    "label": "Merkezi Yedekleme ve İzleme Sunucusu",
+    "isPrivate": true,
+    "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+    "addedAt": "2026-11-22T00:00:00.000Z"
+  },
+  {
+    "ip": "172.16.1.25",
+    "label": "SOC Yönetim İstasyonu",
+    "isPrivate": true,
+    "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+    "addedAt": "2026-11-22T00:00:00.000Z"
+  }
+]

@@ -32,6 +32,7 @@
         </div>
         <nav class="nav-links">
             <a class="nav-link" href="/index.html">Tekil Analiz</a>
+            <a class="nav-link" href="/simulator.html">Canlı Trafik / Simülatör</a>
             <a class="nav-link" href="/batch.html">CSV Toplu Analiz</a>
             <a class="nav-link active" href="/logs.html">Log ve Karantina Kayıtları</a>
         </nav>
@@ -82,6 +83,9 @@
                     </div>
                 </div>
                 <div class="logs-header-actions" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                    <button type="button" class="btn-outline" style="color:#3b82f6; border-color:#3b82f6;" onclick="openIncidentReportModal('logs')">
+                        Güvenlik Olay Raporu
+                    </button>
                     <button type="button" class="btn-outline" onclick="loadLogsAndQuarantine()">
                         Yenile
                     </button>
@@ -147,40 +151,83 @@
             </div>
         </div>
 
-        <!-- 2. SEKME: KARANTİNA YÖNETİMİ -->
+        <!-- 2. SEKME: KARANTİNA VE WHITELIST YÖNETİMİ -->
         <div class="console-tab-pane" id="tabLogsQuarantine" style="padding:16px;">
-            <div class="card-header" style="margin-bottom:14px; padding:0 0 10px 0; border-bottom:1px solid var(--border-color);">
-                <div>
-                    <h3 class="card-title">Karantinaya Alınan IP Listesi</h3>
-                    <div style="font-size:0.77rem; color:var(--text-muted); margin-top:2px;">
-                        Engellenen ve şüpheli akış oluşturan IP adreslerinin merkezi yönetimi
+            <div class="quarantine-whitelist-grid">
+                <!-- SOL: KARANTİNA LİSTESİ -->
+                <div class="qw-panel">
+                    <div class="card-header" style="margin-bottom:12px; padding:0 0 10px 0; border-bottom:1px solid var(--border-color);">
+                        <div>
+                            <h3 class="card-title">Karantinaya Alınan IP Listesi</h3>
+                            <div style="font-size:0.76rem; color:var(--text-muted); margin-top:2px;">
+                                Engellenen ve tekrarlayan şüpheli akış oluşturan IP adresleri
+                            </div>
+                        </div>
+                        <div class="quarantine-add-wrap" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                            <input type="text" id="manualQuarantineIp" placeholder="Örn: 185.220.101.42" style="max-width:165px;">
+                            <button type="button" class="btn-danger" onclick="addManualQuarantine()">
+                                Karantinaya Ekle
+                            </button>
+                            <button type="button" class="btn-outline" style="color:#3b82f6; border-color:#3b82f6;" onclick="openIncidentReportModal('logs')">
+                                Güvenlik Olay Raporu
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="quarantine-table">
+                            <thead>
+                                <tr>
+                                    <th>Hedef IP Adresi</th>
+                                    <th>Ağ Kapsamı</th>
+                                    <th>Karantina Gerekçesi</th>
+                                    <th>Tetiklenme</th>
+                                    <th>Son Görülme</th>
+                                    <th class="col-action" style="text-align:right;">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody id="quarantineTableBody">
+                                <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Karantina listesi yükleniyor...</td></tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
-                <div class="quarantine-add-wrap" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-                    <input type="text" id="manualQuarantineIp" placeholder="Örn: 185.220.101.42" style="max-width:180px;">
-                    <button type="button" class="btn-danger" onclick="addManualQuarantine()">
-                        Karantinaya Ekle
-                    </button>
-                </div>
-            </div>
 
-            <div class="table-wrap">
-                <table class="quarantine-table">
-                    <thead>
-                        <tr>
-                            <th>Hedef IP Adresi</th>
-                            <th>Ağ Kapsamı</th>
-                            <th>Karantina Gerekçesi</th>
-                            <th>Tetiklenme Sayısı</th>
-                            <th>Eklenme Zamanı</th>
-                            <th class="col-action" style="text-align:right;">İşlem</th>
-                        </tr>
-                    </thead>
-                    <tbody id="quarantineTableBody">
-                        <tr><td><strong style="color:#dc2626;">185.220.101.42</strong></td><td><span class="scope-badge scope-public">Dış Ağ IP</span></td><td>Manuel SOC Karantina</td><td><span style="font-family:'JetBrains Mono',monospace; font-weight:600;">1 kez</span></td><td>22.11.2026 01:55</td><td class="col-action" style="text-align:right;"><button type="button" class="btn-table-action btn-danger" onclick="removeFromQuarantine('185.220.101.42')">Karantinadan Çıkar</button></td></tr>
-                        <tr><td><strong style="color:#dc2626;">172.16.0.4</strong></td><td><span class="scope-badge scope-private">İç Ağ (RFC 1918)</span></td><td>Normal Trafik Müdahalesi</td><td><span style="font-family:'JetBrains Mono',monospace; font-weight:600;">1 kez</span></td><td>22.11.2026 01:27</td><td class="col-action" style="text-align:right;"><button type="button" class="btn-table-action btn-danger" onclick="removeFromQuarantine('172.16.0.4')">Karantinadan Çıkar</button></td></tr>
-                    </tbody>
-                </table>
+                <!-- SAĞ: GÜVENLİ IP LİSTESİ (WHITELIST) -->
+                <div class="qw-panel">
+                    <div class="card-header" style="margin-bottom:12px; padding:0 0 10px 0; border-bottom:1px solid var(--border-color);">
+                        <div>
+                            <h3 class="card-title" style="color:#16a34a;">Güvenli IP Listesi (Whitelist)</h3>
+                            <div style="font-size:0.76rem; color:var(--text-muted); margin-top:2px;">
+                                Yanlış pozitif koruması: Kayıtlı IP'ler otomatik karantinaya alınmaz (Adım 0)
+                            </div>
+                        </div>
+                        <div class="quarantine-add-wrap" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                            <input type="text" id="whitelistIpInput" placeholder="IP (Örn: 192.168.1.50)" style="max-width:155px;">
+                            <input type="text" id="whitelistLabelInput" placeholder="Açıklama (Opsiyonel)" style="max-width:160px;">
+                            <button type="button" class="btn-primary" style="background:#16a34a; border-color:#16a34a;" onclick="addWhitelistIp()">
+                                Güvenli Ekle
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="quarantine-table">
+                            <thead>
+                                <tr>
+                                    <th>Güvenli IP</th>
+                                    <th>Ağ Kapsamı</th>
+                                    <th>Tanım / Not</th>
+                                    <th>Eklenme</th>
+                                    <th class="col-action" style="text-align:right;">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody id="whitelistTableBody">
+                                <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Güvenli liste yükleniyor...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

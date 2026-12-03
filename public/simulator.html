@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canlı Trafik Simülatörü | Ağ Trafiği Sınıflandırma Sistemi</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='32' height='32' fill='none'%3E%3Ccircle cx='10' cy='10' r='6.5' stroke='%233b82f6' stroke-width='2'/%3E%3Cpath d='M14.6 14.6L20.5 20.5' stroke='%233b82f6' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M10 6.2V9.5M10 9.5L6.8 12.8M10 9.5L13.2 12.8' stroke='%233b82f6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='10' cy='6.2' r='1.3' fill='%233b82f6'/%3E%3Ccircle cx='6.8' cy='12.8' r='1.3' fill='%233b82f6'/%3E%3Ccircle cx='13.2' cy='12.8' r='1.3' fill='%233b82f6'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrapper">
+    <header class="header">
+        <div class="brand">
+            <div class="brand-title-wrap">
+                <svg class="brand-branch-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+                    <circle cx="10" cy="10" r="6.5" stroke="#3b82f6" stroke-width="2"/>
+                    <path d="M14.6 14.6L20.5 20.5" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M10 6.2V9.5M10 9.5L6.8 12.8M10 9.5L13.2 12.8" stroke="#3b82f6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="10" cy="6.2" r="1.3" fill="#3b82f6"/>
+                    <circle cx="6.8" cy="12.8" r="1.3" fill="#3b82f6"/>
+                    <circle cx="13.2" cy="12.8" r="1.3" fill="#3b82f6"/>
+                </svg>
+                <h1>Ağ Trafiği Sınıflandırma Sistemi</h1>
+            </div>
+            <p>Canlı Ağ Trafiği Simülatörü, Otomatik Tehdit Yakalama ve Anlık Karantina</p>
+        </div>
+        <nav class="nav-links">
+            <a class="nav-link" href="/index.html">Tekil Analiz</a>
+            <a class="nav-link active" href="/simulator.html">Canlı Trafik / Simülatör</a>
+            <a class="nav-link" href="/batch.html">CSV Toplu Analiz</a>
+            <a class="nav-link" href="/logs.html">Log ve Karantina Kayıtları</a>
+        </nav>
+    </header>
+
+    <!-- CANLI SAYAÇLAR -->
+    <section class="stats-grid">
+        <div class="stat-card stat-card-total">
+            <div class="stat-header">
+                <span class="stat-label">Toplam Akan Akış</span>
+            </div>
+            <div class="stat-value" id="simTotalFlows">0</div>
+        </div>
+        <div class="stat-card stat-card-high">
+            <div class="stat-header">
+                <span class="stat-label">Yakalanan Tehdit</span>
+            </div>
+            <div class="stat-value" style="color:#dc2626;" id="simDetectedThreats">0</div>
+        </div>
+        <div class="stat-card stat-card-med">
+            <div class="stat-header">
+                <span class="stat-label">Otomatik Karantina</span>
+            </div>
+            <div class="stat-value" style="color:#d97706;" id="simAutoQuarantined">0</div>
+        </div>
+        <div class="stat-card stat-card-low">
+            <div class="stat-header">
+                <span class="stat-label">Whitelist Korumalı</span>
+            </div>
+            <div class="stat-value" style="color:#16a34a;" id="simWhitelistProtected">0</div>
+        </div>
+    </section>
+
+    <!-- SİMÜLATÖR KONTROL PANELİ -->
+    <section class="card" style="margin-top:20px;">
+        <div class="card-header" style="margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--border-color);">
+            <div>
+                <h2 class="card-title">Canlı Trafik Akışı ve Senaryo Tetikleyici</h2>
+                <div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">
+                    Simülasyon açıkken her 1.8 saniyede bir ağ akışı üretilir; tehditler otomatik loglanır ve Whitelist dışındaki saldırgan IP'ler karantinaya alınır.
+                </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span id="simStatusBadge" class="status-pill" style="color:var(--text-secondary);">Beklemede</span>
+                <button type="button" class="btn-primary" id="simToggleBtn" onclick="toggleLiveSimulator()">
+                    Simülasyonu Başlat
+                </button>
+                <button type="button" class="btn-outline" onclick="generateSingleSimulatedFlow()">
+                    Tek Akış Üret
+                </button>
+                <button type="button" class="btn-outline" onclick="clearSimulatorFeed()">
+                    Listeyi Temizle
+                </button>
+            </div>
+        </div>
+
+        <!-- Hızlı Demo Senaryo Butonları -->
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span style="font-size:0.78rem; font-weight:600; color:var(--text-secondary);">Anlık Senaryo Gönder:</span>
+                <button type="button" class="btn-outline sim-scenario-btn sim-btn-danger" onclick="sendSimulatedScenario('ddos')">
+                    DDoS Akışı Gönder
+                </button>
+                <button type="button" class="btn-outline sim-scenario-btn sim-btn-amber" onclick="sendSimulatedScenario('portscan')">
+                    Port Taraması Gönder
+                </button>
+                <button type="button" class="btn-outline sim-scenario-btn sim-btn-danger" onclick="sendSimulatedScenario('bruteforce')">
+                    Kaba Kuvvet Gönder
+                </button>
+                <button type="button" class="btn-outline sim-scenario-btn sim-btn-safe" onclick="sendSimulatedScenario('normal')">
+                    Normal Akış Gönder
+                </button>
+            </div>
+            <div style="font-size:0.75rem; color:var(--text-muted); font-family:'JetBrains Mono',monospace;">
+                Gösterim Sınırı: Son 28 Akış
+            </div>
+        </div>
+
+        <!-- Canlı Akış Tablosu -->
+        <div class="table-wrap">
+            <table class="logs-table">
+                <thead>
+                    <tr>
+                        <th>Saat</th>
+                        <th>Kaynak IP</th>
+                        <th>Ağ Kapsamı</th>
+                        <th>Paket (B)</th>
+                        <th>Süre (sn)</th>
+                        <th>Port Türü</th>
+                        <th>Hatalı Giriş</th>
+                        <th>İstek Hızı</th>
+                        <th>Karar / Sınıf</th>
+                        <th>Risk</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody id="simFeedTableBody">
+                    <tr>
+                        <td colspan="11" style="text-align:center; color:var(--text-muted); padding:24px;">
+                            Canlı akış bekleniyor. <strong>Simülasyonu Başlat</strong> veya yukarıdaki hızlı test butonlarından birine tıklayın.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- CANLI DAL İZLEME VE KARAR YOLU KONSOLU -->
+    <div class="card console-card" data-tab-group="sim-console" style="margin-top:20px; padding:0;">
+        <div class="console-tab-bar">
+            <button type="button" class="console-tab-btn active" data-tab-target="tabSimTree" onclick="switchConsoleTab('sim-console', 'tabSimTree')">Karar Ağacı Topolojisi (Canlı Dal İzleme)</button>
+            <button type="button" class="console-tab-btn" data-tab-target="tabSimPath" onclick="switchConsoleTab('sim-console', 'tabSimPath')">Seçili Akış Karar Yolu</button>
+        </div>
+
+        <div class="console-tab-pane active" id="tabSimTree" style="padding:16px;">
+            <div class="console-pane-header">
+                <span class="section-label" style="margin-bottom:0;">Canlı Karar Ağacı Topolojisi</span>
+                <span class="status-pill" style="color:#3b82f6;" id="simActivePathSummaryBadge">Aktif Yol: Bekleniyor</span>
+            </div>
+            <div class="tree-svg-wrap" id="simTreeSvgWrap">
+                <svg id="simDecisionTreeSvg" class="decision-tree-svg" viewBox="0 0 1120 475" width="100%" preserveAspectRatio="xMidYMid meet"></svg>
+                <div id="simTreeNodeTooltip" class="tree-node-tooltip" style="display:none;"></div>
+            </div>
+        </div>
+
+        <div class="console-tab-pane" id="tabSimPath" style="padding:16px;">
+            <div class="console-pane-header">
+                <span class="section-label" style="margin-bottom:0;">Seçili Akış Karar Yolu Adımları</span>
+                <span id="simSelectedFlowSummary" style="font-size:0.78rem; color:var(--text-secondary); font-family:'JetBrains Mono',monospace;">Henüz akış seçilmedi</span>
+            </div>
+            <div id="simSelectedDecisionPath" class="tree-flow-wrap">
+                <div style="color:var(--text-muted); font-size:0.84rem; padding:12px 0;">
+                    Canlı tablodan bir akış satırına tıklayın veya simülasyonu başlatın.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

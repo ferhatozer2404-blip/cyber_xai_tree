@@ -9,7 +9,10 @@ let lastBatchDataQuality = null;
 let lastBatchSchemaMapping = null;
 let lastSingleAnalysisResult = null;
 let cachedLogs = [];
+let cachedQuarantineList = [];
+let cachedWhitelistList = [];
 let currentQuarantineIps = new Set();
+let currentWhitelistIps = new Set();
 
 function escapeHtml(str) {
     if (str === null || str === undefined) return '';
@@ -50,7 +53,21 @@ async function refreshQuarantineSet() {
         const res = await fetch('/api/quarantine');
         const list = await res.json();
         if (Array.isArray(list)) {
+            cachedQuarantineList = list;
             currentQuarantineIps = new Set(list.map(item => item.ip));
+        }
+    } catch {
+        // sessizce geç
+    }
+}
+
+async function refreshWhitelistSet() {
+    try {
+        const res = await fetch('/api/whitelist');
+        const list = await res.json();
+        if (Array.isArray(list)) {
+            cachedWhitelistList = list;
+            currentWhitelistIps = new Set(list.map(item => item.ip));
         }
     } catch {
         // sessizce geç
@@ -60,6 +77,7 @@ async function refreshQuarantineSet() {
 if (typeof window !== 'undefined') {
     window.addEventListener('DOMContentLoaded', () => {
         refreshQuarantineSet();
+        refreshWhitelistSet();
     });
 }
 
@@ -398,10 +416,24 @@ async function analyzeTraffic(silent = false) {
         const scopeEl = document.getElementById('resScope');
         if (scopeEl) scopeEl.innerHTML = getIpScopeBadge(result.input.sourceIp);
 
+        const wlBanner = document.getElementById('resWhitelistBanner');
+        if (wlBanner) {
+            if (result.isWhitelisted) {
+                const wlLabel = result.whitelistInfo && result.whitelistInfo.label ? ` (${escapeHtml(result.whitelistInfo.label)})` : '';
+                wlBanner.innerHTML = `<strong>Güvenli Liste (Whitelist) Kapsamında — Otomatik Karantina Uygulanmadı.</strong>${wlLabel}`;
+                wlBanner.style.display = 'block';
+            } else {
+                wlBanner.style.display = 'none';
+            }
+        }
+
         const qStatusEl = document.getElementById('resQuarantineStatus');
         if (qStatusEl) {
-            if (result.isQuarantined) {
-                qStatusEl.innerHTML = '<span style="color:#fb7185; font-weight:700;">Karantinada</span>';
+            if (result.isWhitelisted) {
+                qStatusEl.innerHTML = '<span class="badge-whitelist">Whitelist Korumalı</span>';
+            } else if (result.isQuarantined) {
+                const tc = result.quarantineTriggerCount > 1 ? ` (${result.quarantineTriggerCount} kez)` : '';
+                qStatusEl.innerHTML = `<span style="color:#fb7185; font-weight:700;">Zaten Karantinada${tc}</span>`;
             } else {
                 qStatusEl.innerHTML = '<span style="color:#34d399; font-weight:700;">Aktif / Listede Değil</span>';
             }
@@ -1113,10 +1145,16 @@ function renderBatchTable() {
         }
 
         const ip = item.input.sourceIp || '';
-        const isQuarantined = currentQuarantineIps.has(ip);
-        const actionHtml = isQuarantined
-            ? `<span class="badge-quarantined">Karantinada</span>`
-            : `<button type="button" class="btn-table-action btn-danger" onclick="quarantineIpFromRow('${escapeAttr(ip)}', '${escapeAttr(item.attackType)}')">Karantinaya Al</button>`;
+        const isWhitelisted = Boolean(item.isWhitelisted) || currentWhitelistIps.has(ip);
+        const isQuarantined = !isWhitelisted && (Boolean(item.isQuarantined) || currentQuarantineIps.has(ip));
+        let actionHtml;
+        if (isWhitelisted) {
+            actionHtml = `<span class="badge-whitelist">Whitelist Korumalı</span>`;
+        } else if (isQuarantined) {
+            actionHtml = `<span class="badge-quarantined">Zaten Karantinada</span>`;
+        } else {
+            actionHtml = `<button type="button" class="btn-table-action btn-danger" onclick="quarantineIpFromRow('${escapeAttr(ip)}', '${escapeAttr(item.attackType)}')">Karantinaya Al</button>`;
+        }
 
         tr.innerHTML = `
             <td><strong>${escapeHtml(item.input.sourceIp)}</strong></td>
@@ -1233,15 +1271,23 @@ if (typeof window !== 'undefined') {
    ========================================================================== */
 async function loadLogsAndQuarantine() {
     try {
-        const [logsRes, qRes] = await Promise.all([
+        const [logsRes, qRes, wlRes] = await Promise.all([
             fetch('/api/logs'),
-            fetch('/api/quarantine')
+            fetch('/api/quarantine'),
+            fetch('/api/whitelist')
         ]);
 
         cachedLogs = await logsRes.json();
         const quarantineList = await qRes.json();
+        const whitelistList = await wlRes.json();
+
         if (Array.isArray(quarantineList)) {
+            cachedQuarantineList = quarantineList;
             currentQuarantineIps = new Set(quarantineList.map(item => item.ip));
+        }
+        if (Array.isArray(whitelistList)) {
+            cachedWhitelistList = whitelistList;
+            currentWhitelistIps = new Set(whitelistList.map(item => item.ip));
         }
 
         if (document.getElementById('statTotal')) {
@@ -1253,6 +1299,7 @@ async function loadLogsAndQuarantine() {
 
         renderFilteredLogs();
         renderQuarantineTable(quarantineList);
+        renderWhitelistTable(whitelistList);
     } catch (err) {
         showToast('Veriler yüklenirken hata oluştu: ' + err.message, 'error', 'Bağlantı Hatası');
     }
@@ -1284,12 +1331,17 @@ function renderFilteredLogs() {
         const styles = getRiskStyles(out.riskLevel);
         const ip = log.input && log.input.sourceIp ? log.input.sourceIp : '-';
         const score = out.riskScore !== undefined ? `${out.riskScore}/100` : '-';
-        const isQuarantined = currentQuarantineIps.has(ip);
+        const isWhitelisted = Boolean(out.isWhitelisted) || currentWhitelistIps.has(ip);
+        const isQuarantined = !isWhitelisted && currentQuarantineIps.has(ip);
         let actionHtml = '-';
         if (ip && ip !== '-') {
-            actionHtml = isQuarantined
-                ? `<span class="badge-quarantined">Karantinada</span>`
-                : `<button type="button" class="btn-table-action btn-danger" onclick="quarantineIpFromRow('${escapeAttr(ip)}', '${escapeAttr(out.attackType || 'Olay Günlüğü')}')">Karantinaya Al</button>`;
+            if (isWhitelisted) {
+                actionHtml = `<span class="badge-whitelist">Whitelist Korumalı</span>`;
+            } else if (isQuarantined) {
+                actionHtml = `<span class="badge-quarantined">Zaten Karantinada</span>`;
+            } else {
+                actionHtml = `<button type="button" class="btn-table-action btn-danger" onclick="quarantineIpFromRow('${escapeAttr(ip)}', '${escapeAttr(out.attackType || 'Olay Günlüğü')}')">Karantinaya Al</button>`;
+            }
         }
         return `
             <tr>
@@ -1315,20 +1367,119 @@ function renderQuarantineTable(list) {
         return;
     }
 
-    tbody.innerHTML = list.map((item) => `
+    tbody.innerHTML = list.map((item) => {
+        const lastSeenDate = item.lastSeen || item.addedAt;
+        return `
         <tr>
             <td><strong style="color:#fb7185;">${escapeHtml(item.ip)}</strong></td>
             <td>${getIpScopeBadge(item.ip)}</td>
             <td style="font-family:'Inter',sans-serif;">${escapeHtml(item.reason)}</td>
             <td><span style="font-family:'JetBrains Mono',monospace; font-weight:700;">${item.triggerCount || 1} kez</span></td>
-            <td>${new Date(item.addedAt).toLocaleString('tr-TR')}</td>
+            <td>${lastSeenDate ? new Date(lastSeenDate).toLocaleString('tr-TR') : '-'}</td>
             <td class="col-action" style="text-align:right;">
                 <button type="button" class="btn-table-action btn-danger" onclick="removeFromQuarantine('${encodeURIComponent(item.ip)}')">
                     Karantinadan Çıkar
                 </button>
             </td>
         </tr>
+        `;
+    }).join('');
+}
+
+function renderWhitelistTable(list) {
+    const tbody = document.getElementById('whitelistTableBody');
+    if (!tbody) return;
+
+    if (!list || !list.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#94a3b8; padding:20px;">Güvenli IP listesi boş.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = list.map((item) => `
+        <tr>
+            <td><strong style="color:#4ade80;">${escapeHtml(item.ip)}</strong></td>
+            <td>${getIpScopeBadge(item.ip)}</td>
+            <td style="font-family:'Inter',sans-serif;">${escapeHtml(item.label || 'Güvenli IP')}</td>
+            <td>${item.addedAt ? new Date(item.addedAt).toLocaleString('tr-TR') : '-'}</td>
+            <td class="col-action" style="text-align:right;">
+                <button type="button" class="btn-table-action" onclick="removeFromWhitelist('${encodeURIComponent(item.ip)}')">
+                    Listeden Çıkar
+                </button>
+            </td>
+        </tr>
     `).join('');
+}
+
+async function addWhitelistIp() {
+    const ipInput = document.getElementById('whitelistIpInput');
+    const labelInput = document.getElementById('whitelistLabelInput');
+    const ip = ipInput ? String(ipInput.value || '').trim() : '';
+    const label = labelInput ? String(labelInput.value || '').trim() : '';
+
+    if (!ip) {
+        showToast('Lütfen güvenli listeye eklenecek IP adresini girin.', 'warning', 'Eksik IP Bilgisi');
+        if (ipInput) ipInput.focus();
+        return;
+    }
+
+    if (!isValidIpv4(ip)) {
+        showToast('Lütfen geçerli bir IPv4 adresi girin (Örn: 192.168.1.50).', 'warning', 'Geçersiz Format');
+        if (ipInput) ipInput.focus();
+        return;
+    }
+
+    try {
+        const res = await fetch('/api/whitelist', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ip, label: label || 'Güvenli IP (Manuel)' })
+        });
+        const list = await res.json();
+        if (list.error) {
+            showToast(list.error, 'error', 'Whitelist Hatası');
+            return;
+        }
+        if (Array.isArray(list)) {
+            cachedWhitelistList = list;
+            currentWhitelistIps = new Set(list.map(i => i.ip));
+        }
+        if (ipInput) ipInput.value = '';
+        if (labelInput) labelInput.value = '';
+        renderWhitelistTable(list);
+        renderFilteredLogs();
+        showToast(`${ip} Güvenli IP Listesine (Whitelist) eklendi.`, 'success', 'Whitelist Güncellendi');
+    } catch (err) {
+        showToast('Whitelist ekleme başarısız: ' + err.message, 'error');
+    }
+}
+
+async function removeFromWhitelist(encodedIp) {
+    const targetIp = decodeURIComponent(encodedIp);
+    const confirmed = await showConfirmModal({
+        title: 'Güvenli Listeden Çıkarılsın mı?',
+        message: 'Bu IP adresi Güvenli IP Listesinden (Whitelist) çıkarılacaktır. Sonraki şüpheli trafiklerde otomatik karantina uygulanabilir.',
+        target: targetIp,
+        confirmText: 'Listeden Çıkar',
+        cancelText: 'Vazgeç',
+        danger: false
+    });
+    if (!confirmed) return;
+
+    try {
+        const res = await fetch(`/api/whitelist/${encodedIp}`, { method: 'DELETE' });
+        const list = await res.json();
+        if (Array.isArray(list)) {
+            cachedWhitelistList = list;
+            currentWhitelistIps = new Set(list.map(i => i.ip));
+        } else {
+            currentWhitelistIps.delete(targetIp);
+        }
+        renderWhitelistTable(list);
+        renderFilteredLogs();
+        showToast(`${targetIp} Güvenli IP Listesinden kaldırıldı.`, 'info', 'Whitelist Güncellendi');
+    } catch (err) {
+        showToast('Whitelist kaldırma başarısız: ' + err.message, 'error');
+    }
 }
 
 /* ==========================================================================
@@ -1453,8 +1604,8 @@ async function loadInitialTreeTopology() {
     }
 }
 
-function renderInteractiveTreeSvg(activeNodeIds = [], attackType = 'Normal Trafik', decisionSteps = []) {
-    const svg = document.getElementById('decisionTreeSvg');
+function renderInteractiveTreeSvg(activeNodeIds = [], attackType = 'Normal Trafik', decisionSteps = [], targetSvgId = 'decisionTreeSvg', targetBadgeId = 'activePathSummaryBadge') {
+    const svg = document.getElementById(targetSvgId);
     if (!svg) return;
 
     const resolvedIds = resolveActiveNodeIds(activeNodeIds, attackType, decisionSteps);
@@ -1464,7 +1615,7 @@ function renderInteractiveTreeSvg(activeNodeIds = [], attackType = 'Normal Trafi
     const shortName = getShortAttackTypeName(attackType);
 
     // Durum rozetini dinamik güncelle: "Aktif Yol: X Düğüm (Sınıf)"
-    const badge = document.getElementById('activePathSummaryBadge');
+    const badge = document.getElementById(targetBadgeId);
     if (badge) {
         badge.style.display = 'inline-flex';
         badge.innerText = `Aktif Yol: ${resolvedIds.length} Düğüm (${shortName})`;
@@ -1586,11 +1737,17 @@ function switchConsoleTab(groupName, targetTabId) {
     }
 }
 
+function getActiveTreeDom() {
+    const tooltip = document.getElementById('treeNodeTooltip') || document.getElementById('simTreeNodeTooltip');
+    const container = document.getElementById('treeSvgWrap') || document.getElementById('simTreeSvgWrap');
+    return { tooltip, container };
+}
+
 function toggleTreeNodeTooltip(event, nodeId) {
     if (event) {
         event.stopPropagation();
     }
-    const tooltip = document.getElementById('treeNodeTooltip');
+    const { tooltip } = getActiveTreeDom();
     if (!tooltip) return;
     if (tooltip.style.display === 'block' && tooltip.dataset.activeNode === nodeId) {
         hideTreeNodeTooltip();
@@ -1601,7 +1758,7 @@ function toggleTreeNodeTooltip(event, nodeId) {
 }
 
 function showTreeNodeTooltip(event, nodeId) {
-    const tooltip = document.getElementById('treeNodeTooltip');
+    const { tooltip, container } = getActiveTreeDom();
     const node = TREE_NODE_LAYOUT[nodeId];
     if (!tooltip || !node) return;
 
@@ -1641,7 +1798,6 @@ function showTreeNodeTooltip(event, nodeId) {
 
     tooltip.style.display = 'block';
 
-    const container = document.getElementById('treeSvgWrap');
     if (container) {
         const cRect = container.getBoundingClientRect();
         let clientX = event ? event.clientX : undefined;
@@ -1662,7 +1818,7 @@ function showTreeNodeTooltip(event, nodeId) {
 }
 
 function hideTreeNodeTooltip() {
-    const tooltip = document.getElementById('treeNodeTooltip');
+    const { tooltip } = getActiveTreeDom();
     if (tooltip) {
         tooltip.style.display = 'none';
         delete tooltip.dataset.activeNode;
@@ -2152,31 +2308,16 @@ async function runPruningSimulation() {
     }
 }
 
-// Canlı Input Dinleyicileri (Kullanıcı Parametre Değiştirdikçe Anında Analiz)
-let liveInputTimer = null;
+// Canlı Input Dinleyicileri devre dışı: Analiz yalnızca "Analiz Et" butonuna basıldığında çalışır.
 function initLiveInputListeners() {
-    const inputIds = ['sourceIp', 'packetSize', 'duration', 'isKnownPort', 'failedLogins', 'requestRate'];
-    inputIds.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-            el.addEventListener('input', () => {
-                clearTimeout(liveInputTimer);
-                liveInputTimer = setTimeout(() => {
-                    analyzeTraffic(true);
-                }, 320);
-            });
-            el.addEventListener('change', () => {
-                analyzeTraffic(true);
-            });
-        }
-    });
+    // Otomatik analiz tetiklemesi kapalı
 }
 
 // Sayfa Yükleme Olayları (Daima Canlı, Dolu ve Hazır Panel)
 if (typeof window !== 'undefined') {
     // Ağaç Tooltip'i için Dış Tıklama Kapatıcısı
     window.addEventListener('click', (e) => {
-        const wrap = document.getElementById('treeSvgWrap');
+        const wrap = document.getElementById('treeSvgWrap') || document.getElementById('simTreeSvgWrap');
         if (wrap && !wrap.contains(e.target)) {
             hideTreeNodeTooltip();
         }
@@ -2191,6 +2332,17 @@ if (typeof window !== 'undefined') {
                 analyzeTraffic(true);
             }, 60);
             initLiveInputListeners();
+        }
+
+        // Canlı Trafik Simülatörü sayfasında ilk açılışta ağaç topolojisini çiz
+        if (document.getElementById('simDecisionTreeSvg')) {
+            renderInteractiveTreeSvg(
+                ['root', 'node_bf_check', 'node_scan_check', 'node_auth_check', 'leaf_normal'],
+                'Normal Trafik',
+                [],
+                'simDecisionTreeSvg',
+                'simActivePathSummaryBadge'
+            );
         }
 
         // Çok Sınıflı ROC Eğrisi Canvas'ını ve Tablosunu İlk Karede Çiz
@@ -2211,4 +2363,504 @@ if (typeof window !== 'undefined') {
             runPruningSimulation();
         }
     });
+}
+
+/* ==========================================================================
+   CANLI TRAFİK SİMÜLATÖRÜ (simulator.html)
+   ========================================================================== */
+const MAX_SIM_ROWS = 28;
+let simTimer = null;
+let simRunning = false;
+let simStats = { total: 0, threats: 0, autoQuarantined: 0, whitelistProtected: 0 };
+let simFeedItems = [];
+let simSelectedIndex = 0;
+
+function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function randFloat(min, max, decimals = 2) {
+    return Number((Math.random() * (max - min) + min).toFixed(decimals));
+}
+
+function buildSimulatedFlowPayload(forcedScenario = null) {
+    const scenarioPool = ['normal', 'normal', 'normal', 'normal', 'normal', 'normal', 'ddos', 'portscan', 'bruteforce', 'exfil'];
+    const scenario = forcedScenario || scenarioPool[randInt(0, scenarioPool.length - 1)];
+
+    const normalIps = ['192.168.1.24', '192.168.1.38', '10.0.0.14', '172.16.2.19', '192.168.1.10'];
+    const attackerIps = ['185.220.101.42', '91.132.44.19', '45.83.64.11', '103.45.78.12', '185.220.101.43', '172.16.40.88'];
+
+    // Arada bir Whitelist IP'den yüksek hızlı trafik üret (Yanlış Pozitif Koruması demosu)
+    const whitelistArray = Array.from(currentWhitelistIps);
+    const useWhitelist = !forcedScenario && whitelistArray.length > 0 && Math.random() < 0.08;
+
+    if (scenario === 'ddos') {
+        return {
+            sourceIp: useWhitelist ? whitelistArray[0] : attackerIps[randInt(0, attackerIps.length - 1)],
+            packetSize: randInt(1750, 3200),
+            duration: randFloat(0.05, 0.35, 2),
+            isKnownPort: 'true',
+            failedLogins: 0,
+            requestRate: randInt(95, 210)
+        };
+    }
+
+    if (scenario === 'portscan') {
+        return {
+            sourceIp: attackerIps[randInt(0, attackerIps.length - 1)],
+            packetSize: randInt(64, 175),
+            duration: randFloat(0.02, 0.16, 2),
+            isKnownPort: 'false',
+            failedLogins: 0,
+            requestRate: randInt(40, 85)
+        };
+    }
+
+    if (scenario === 'bruteforce') {
+        return {
+            sourceIp: attackerIps[randInt(0, attackerIps.length - 1)],
+            packetSize: randInt(280, 620),
+            duration: randFloat(2.0, 8.5, 1),
+            isKnownPort: 'false',
+            failedLogins: randInt(5, 14),
+            requestRate: randInt(15, 38)
+        };
+    }
+
+    if (scenario === 'exfil') {
+        return {
+            sourceIp: useWhitelist ? whitelistArray[0] : attackerIps[randInt(0, attackerIps.length - 1)],
+            packetSize: randInt(2400, 4800),
+            duration: randFloat(4.5, 16.0, 1),
+            isKnownPort: 'false',
+            failedLogins: 0,
+            requestRate: randInt(8, 25)
+        };
+    }
+
+    return {
+        sourceIp: normalIps[randInt(0, normalIps.length - 1)],
+        packetSize: randInt(220, 980),
+        duration: randFloat(0.4, 3.2, 2),
+        isKnownPort: 'true',
+        failedLogins: 0,
+        requestRate: randInt(4, 24)
+    };
+}
+
+function updateSimulatorStatsDom() {
+    if (document.getElementById('simTotalFlows')) document.getElementById('simTotalFlows').innerText = simStats.total;
+    if (document.getElementById('simDetectedThreats')) document.getElementById('simDetectedThreats').innerText = simStats.threats;
+    if (document.getElementById('simAutoQuarantined')) document.getElementById('simAutoQuarantined').innerText = simStats.autoQuarantined;
+    if (document.getElementById('simWhitelistProtected')) document.getElementById('simWhitelistProtected').innerText = simStats.whitelistProtected;
+}
+
+function renderSimulatorFeedTable() {
+    const tbody = document.getElementById('simFeedTableBody');
+    if (!tbody) return;
+
+    if (!simFeedItems.length) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--text-muted); padding:24px;">Canlı akış bekleniyor. <strong>Simülasyonu Başlat</strong> veya hızlı test butonlarından birine tıklayın.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = simFeedItems.map((entry, idx) => {
+        const res = entry.result;
+        const inp = res.input || {};
+        const styles = getRiskStyles(res.riskLevel);
+        const isThreat = res.attackType !== 'Normal Trafik';
+        const isSelected = idx === simSelectedIndex;
+
+        let rowClass = 'sim-row';
+        if (res.isWhitelisted) rowClass += ' sim-row-whitelist';
+        else if (res.riskLevel === 'Yüksek') rowClass += ' sim-row-threat';
+        else if (res.riskLevel === 'Orta') rowClass += ' sim-row-med';
+        if (isSelected) rowClass += ' sim-row-selected';
+
+        let statusBadge = `<span style="color:var(--text-muted); font-size:0.75rem;">İzleniyor</span>`;
+        if (res.isWhitelisted) {
+            statusBadge = `<span class="badge-whitelist">Whitelist Korumalı</span>`;
+        } else if (entry.quarantineState === 'already') {
+            statusBadge = `<span class="badge-quarantined">Zaten Karantinada (${entry.triggerCount || 2}x)</span>`;
+        } else if (entry.quarantineState === 'new') {
+            statusBadge = `<span class="badge-quarantined">Otomatik Karantina</span>`;
+        } else if (isThreat) {
+            statusBadge = `<span style="color:#fbbf24; font-size:0.75rem; font-weight:600;">Loglandı</span>`;
+        }
+
+        return `
+            <tr class="${rowClass}" onclick="selectSimulatedFlow(${idx})">
+                <td style="font-family:'JetBrains Mono',monospace; font-size:0.75rem;">${escapeHtml(entry.timeStr)}</td>
+                <td><strong>${escapeHtml(inp.sourceIp)}</strong></td>
+                <td>${getIpScopeBadge(inp.sourceIp)}</td>
+                <td>${inp.packetSize} B</td>
+                <td>${inp.duration} s</td>
+                <td>${inp.isKnownPort ? 'Standart' : 'Bilinmeyen'}</td>
+                <td>${inp.failedLogins}</td>
+                <td>${inp.requestRate} req/s</td>
+                <td style="font-weight:700;">${escapeHtml(res.attackType)}</td>
+                <td><span class="risk-badge ${styles.badge}">${escapeHtml(res.riskLevel)}</span></td>
+                <td>${statusBadge}</td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function selectSimulatedFlow(idx) {
+    const entry = simFeedItems[idx];
+    if (!entry) return;
+    simSelectedIndex = idx;
+    renderSimulatorFeedTable();
+
+    const res = entry.result;
+    if (typeof renderInteractiveTreeSvg === 'function') {
+        renderInteractiveTreeSvg(
+            res.activeNodeIds,
+            res.attackType,
+            res.decisionPath,
+            'simDecisionTreeSvg',
+            'simActivePathSummaryBadge'
+        );
+    }
+
+    const summaryEl = document.getElementById('simSelectedFlowSummary');
+    if (summaryEl) {
+        const wlText = res.isWhitelisted ? ' | Whitelist Korumalı' : '';
+        summaryEl.innerText = `${res.input.sourceIp} → ${res.attackType} (${res.riskLevel} Risk${wlText})`;
+    }
+
+    const pathEl = document.getElementById('simSelectedDecisionPath');
+    if (pathEl) {
+        const steps = res.decisionPath || [];
+        const styles = getRiskStyles(res.riskLevel);
+        pathEl.innerHTML = steps.map((step, sIdx) => {
+            const isYes = String(step.branch).toUpperCase() === 'EVET';
+            const branchHtml = isYes
+                ? `<span class="branch-badge branch-badge-yes">EVET</span>`
+                : `<span class="branch-badge branch-badge-no">HAYIR</span>`;
+            return `
+                <div class="tree-step-card">
+                    <div class="tree-step-header">
+                        <div class="tree-step-badge">ADIM ${sIdx + 1}: ${escapeHtml(step.node)}</div>
+                        ${branchHtml}
+                    </div>
+                    <div class="tree-step-rule"><strong>Koşul:</strong> ${escapeHtml(step.condition)}</div>
+                    <div style="font-size:0.78rem; color:var(--text-secondary); margin-top:4px;">
+                        Girdi: <code>${escapeHtml(step.actualValue || '-')}</code> | ${escapeHtml(step.evaluation || '')}
+                    </div>
+                </div>
+                ${sIdx < steps.length - 1 ? '<div class="tree-connector"><span class="tree-connector-line"></span></div>' : ''}
+            `;
+        }).join('') + `
+            <div class="tree-final-card">
+                <span style="font-size:0.84rem; font-weight:700; color:var(--text-primary);">Sınıflandırma Kararı: ${escapeHtml(res.attackType)}</span>
+                <span class="risk-badge ${styles.badge}">${escapeHtml(res.riskLevel)}</span>
+            </div>
+        `;
+    }
+}
+
+async function processSimulatedFlow(payload) {
+    try {
+        const res = await fetch('/api/analyze', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                ...payload,
+                analysisSource: 'Canlı Trafik Simülatörü',
+                skipLog: false
+            })
+        });
+        const result = await res.json();
+        if (result.error) return;
+
+        simStats.total += 1;
+        const isThreat = result.attackType !== 'Normal Trafik';
+        if (isThreat) simStats.threats += 1;
+
+        let quarantineState = 'none';
+        let triggerCount = 1;
+
+        if (result.isWhitelisted) {
+            simStats.whitelistProtected += 1;
+        } else if (isThreat && (result.riskLevel === 'Yüksek' || result.riskLevel === 'Orta')) {
+            const wasAlready = currentQuarantineIps.has(result.input.sourceIp);
+            try {
+                const qRes = await fetch('/api/quarantine', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        ip: result.input.sourceIp,
+                        reason: result.attackType,
+                        auto: true
+                    })
+                });
+                const qList = await qRes.json();
+                if (Array.isArray(qList)) {
+                    cachedQuarantineList = qList;
+                    currentQuarantineIps = new Set(qList.map(i => i.ip));
+                    const found = qList.find(i => i.ip === result.input.sourceIp);
+                    triggerCount = found ? (found.triggerCount || 1) : 1;
+                }
+                if (wasAlready) {
+                    quarantineState = 'already';
+                } else {
+                    quarantineState = 'new';
+                    simStats.autoQuarantined += 1;
+                }
+            } catch {
+                // sessizce geç
+            }
+        }
+
+        const timeStr = new Date().toLocaleTimeString('tr-TR');
+        simFeedItems.unshift({ timeStr, result, quarantineState, triggerCount });
+        if (simFeedItems.length > MAX_SIM_ROWS) {
+            simFeedItems.length = MAX_SIM_ROWS;
+        }
+        simSelectedIndex = 0;
+
+        updateSimulatorStatsDom();
+        renderSimulatorFeedTable();
+        selectSimulatedFlow(0);
+    } catch (err) {
+        console.warn('Simülatör akış hatası:', err);
+    }
+}
+
+function generateSingleSimulatedFlow() {
+    const payload = buildSimulatedFlowPayload(null);
+    processSimulatedFlow(payload);
+}
+
+function sendSimulatedScenario(scenarioType) {
+    const payload = buildSimulatedFlowPayload(scenarioType);
+    processSimulatedFlow(payload);
+    const labelMap = {
+        ddos: 'DDoS / Flood',
+        portscan: 'Port Taraması',
+        bruteforce: 'Kaba Kuvvet',
+        normal: 'Normal Trafik'
+    };
+    showToast(`${labelMap[scenarioType] || scenarioType} test akışı canlı hatta gönderildi.`, 'info', 'Senaryo Tetiklendi');
+}
+
+function toggleLiveSimulator() {
+    const btn = document.getElementById('simToggleBtn');
+    const badge = document.getElementById('simStatusBadge');
+
+    if (simRunning) {
+        simRunning = false;
+        clearInterval(simTimer);
+        simTimer = null;
+        if (btn) btn.innerText = 'Simülasyonu Başlat';
+        if (badge) {
+            badge.innerText = 'Durduruldu';
+            badge.className = 'status-pill status-pill-neutral';
+        }
+        showToast('Canlı trafik simülasyonu durduruldu.', 'info', 'Simülatör Durduruldu');
+    } else {
+        simRunning = true;
+        if (btn) btn.innerText = 'Simülasyonu Durdur';
+        if (badge) {
+            badge.innerText = 'Canlı İzleme Aktif (1.8 sn)';
+            badge.className = 'status-pill status-pill-active';
+        }
+        generateSingleSimulatedFlow();
+        simTimer = setInterval(generateSingleSimulatedFlow, 1800);
+        showToast('Canlı trafik simülasyonu başlatıldı.', 'success', 'Simülatör Aktif');
+    }
+}
+
+function clearSimulatorFeed() {
+    simFeedItems = [];
+    simStats = { total: 0, threats: 0, autoQuarantined: 0, whitelistProtected: 0 };
+    updateSimulatorStatsDom();
+    renderSimulatorFeedTable();
+    const pathEl = document.getElementById('simSelectedDecisionPath');
+    if (pathEl) {
+        pathEl.innerHTML = '<div style="color:var(--text-muted); font-size:0.84rem; padding:12px 0;">Canlı tablodan bir akış satırına tıklayın veya simülasyonu başlatın.</div>';
+    }
+    showToast('Canlı akış listesi ve sayaçlar temizlendi.', 'info', 'Liste Temizlendi');
+}
+
+/* ==========================================================================
+   TEK TIKLA GÜVENLİK OLAY RAPORU (INCIDENT REPORT MODAL)
+   ========================================================================== */
+const INCIDENT_REMEDIATIONS = {
+    'DDoS / Flood Saldırısı': 'WAF ve Güvenlik Duvarında IP hız sınırı (rate-limit) uygulayın, saldırgan IP adresini karantinaya alın.',
+    'Kaba Kuvvet (Brute-Force) Saldırısı': 'Hedef hesaplar için hesap kilitleme ve iki adımlı doğrulama (MFA) politikasını zorunlu kılın; kaynak IP adresini engelleyin.',
+    'Port Taraması ve Keşif Aktivitesi': 'Güvenlik duvarında port tarama korumasını sıkılaştırın ve gereksiz açık portları kapatın.',
+    'Veri Sızdırma / Şüpheli Transfer': 'DLP (Veri Kaybı Önleme) politikalarını devreye alın, bilinmeyen dış port çıkışlarını kısıtlayın ve oturumu sonlandırın.',
+    'Şüpheli Yüksek Hızlı Paket Akışı': 'Anlık yüksek bant genişliği kullanan kaynağı doğrulayın ve geçici trafik şekillendirme uygulayın.',
+    'Büyük Veri Transferi (Yedekleme vb.)': 'Planlı yedekleme saatleriyle eşleştiğini doğrulayın; mesai dışı ise oturumu inceleyin.',
+    'Kimlik Doğrulama Anomalisi': 'Oturum açma günlüklerini inceleyin ve standart servis girişlerine hız sınırı uygulayın.'
+};
+
+async function openIncidentReportModal(sourceContext = 'logs') {
+    let logsData = cachedLogs;
+    let quarantineData = cachedQuarantineList;
+    let whitelistData = cachedWhitelistList;
+
+    try {
+        const [qRes, wlRes, lRes] = await Promise.all([
+            fetch('/api/quarantine'),
+            fetch('/api/whitelist'),
+            (!logsData || !logsData.length) ? fetch('/api/logs') : Promise.resolve(null)
+        ]);
+        const qJson = await qRes.json();
+        const wlJson = await wlRes.json();
+        if (Array.isArray(qJson)) quarantineData = qJson;
+        if (Array.isArray(wlJson)) whitelistData = wlJson;
+        if (lRes) {
+            const lJson = await lRes.json();
+            if (Array.isArray(lJson)) logsData = lJson;
+        }
+    } catch {
+        // mevcut önbellekle devam et
+    }
+
+    let totalFlows = 0;
+    const attackCounts = {};
+
+    if (sourceContext === 'batch' && lastBatchResults && lastBatchResults.length > 0) {
+        totalFlows = lastBatchResults.length;
+        lastBatchResults.forEach(item => {
+            const cls = item.attackType || 'Bilinmeyen';
+            attackCounts[cls] = (attackCounts[cls] || 0) + 1;
+        });
+    } else {
+        totalFlows = logsData ? logsData.length : 0;
+        (logsData || []).forEach(log => {
+            const cls = (log.output && log.output.attackType) ? log.output.attackType : 'Bilinmeyen';
+            attackCounts[cls] = (attackCounts[cls] || 0) + 1;
+        });
+    }
+
+    const totalThreats = Object.entries(attackCounts)
+        .filter(([cls]) => cls !== 'Normal Trafik')
+        .reduce((sum, [, cnt]) => sum + cnt, 0);
+
+    const distRows = Object.entries(attackCounts)
+        .sort((a, b) => b[1] - a[1])
+        .map(([cls, cnt]) => {
+            const pct = totalFlows > 0 ? ((cnt / totalFlows) * 100).toFixed(1) : '0.0';
+            return `<tr><td><strong>${escapeHtml(cls)}</strong></td><td>${cnt}</td><td>%${pct}</td></tr>`;
+        }).join('') || '<tr><td colspan="3" style="text-align:center; color:var(--text-muted);">Kayıt bulunamadı.</td></tr>';
+
+    const quarantineRows = (quarantineData && quarantineData.length)
+        ? quarantineData.map(q => `
+            <tr>
+                <td><strong>${escapeHtml(q.ip)}</strong></td>
+                <td>${escapeHtml(q.ipScope || (isPrivateIpClient(q.ip) ? 'İç Ağ (RFC 1918)' : 'Dış Ağ'))}</td>
+                <td>${escapeHtml(q.reason || '-')}</td>
+                <td>${q.triggerCount || 1} kez</td>
+                <td>${q.lastSeen ? new Date(q.lastSeen).toLocaleString('tr-TR') : '-'}</td>
+            </tr>
+        `).join('')
+        : '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Karantinada IP bulunmuyor.</td></tr>';
+
+    const detectedAttackTypes = Object.keys(attackCounts).filter(cls => cls !== 'Normal Trafik');
+    const playbooksHtml = (detectedAttackTypes.length ? detectedAttackTypes : Object.keys(INCIDENT_REMEDIATIONS).slice(0, 4))
+        .map(cls => {
+            const advice = INCIDENT_REMEDIATIONS[cls] || 'Kaynak IP adresini ve ilgili oturum kayıtlarını inceleyerek erişim kısıtlaması uygulayın.';
+            return `
+                <div class="incident-playbook-item">
+                    <strong style="color:var(--text-primary);">${escapeHtml(cls)}:</strong>
+                    <span style="color:var(--text-secondary);">${escapeHtml(advice)}</span>
+                </div>
+            `;
+        }).join('');
+
+    const existing = document.getElementById('incidentReportModal');
+    if (existing) existing.remove();
+
+    const modal = document.createElement('div');
+    modal.id = 'incidentReportModal';
+    modal.className = 'soc-modal-backdrop soc-modal-visible';
+    modal.innerHTML = `
+        <div class="incident-report-modal-card">
+            <div class="soc-modal-header" style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:1px solid var(--border-color); padding-bottom:12px;">
+                <div>
+                    <div class="soc-modal-title" style="font-size:1.15rem;">Güvenlik Olay Raporu (Incident Report)</div>
+                    <div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">
+                        Oluşturulma Zamanı: ${escapeHtml(new Date().toLocaleString('tr-TR'))} | Kapsam: ${sourceContext === 'batch' ? 'Toplu CSV Analizi' : 'Merkezi Denetim & Karantina Kayıtları'}
+                    </div>
+                </div>
+                <button type="button" class="soc-btn-cancel" onclick="closeIncidentReportModal()" style="padding:4px 10px;">✕</button>
+            </div>
+
+            <div class="incident-report-grid">
+                <div class="incident-kpi">
+                    <div class="incident-kpi-label">Analiz Edilen Toplam Akış</div>
+                    <div class="incident-kpi-val">${totalFlows}</div>
+                </div>
+                <div class="incident-kpi">
+                    <div class="incident-kpi-label">Tespit Edilen Tehdit / Anomali</div>
+                    <div class="incident-kpi-val" style="color:#dc2626;">${totalThreats}</div>
+                </div>
+                <div class="incident-kpi">
+                    <div class="incident-kpi-label">Karantinaya Alınan IP</div>
+                    <div class="incident-kpi-val" style="color:#d97706;">${quarantineData ? quarantineData.length : 0}</div>
+                </div>
+                <div class="incident-kpi">
+                    <div class="incident-kpi-label">Whitelist Korumalı IP</div>
+                    <div class="incident-kpi-val" style="color:#16a34a;">${whitelistData ? whitelistData.length : 0}</div>
+                </div>
+            </div>
+
+            <div class="incident-report-section">
+                <div class="section-label">Tespit Edilen Saldırı Türlerinin Dağılımı</div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Sınıf / Saldırı Türü</th><th>Akış Sayısı</th><th>Oran</th></tr>
+                        </thead>
+                        <tbody>${distRows}</tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="incident-report-section">
+                <div class="section-label">Karantinaya Alınan IP Adresleri ve Gerekçeleri</div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>IP Adresi</th><th>Ağ Kapsamı</th><th>Karantina Gerekçesi</th><th>Tetiklenme</th><th>Son Görülme</th></tr>
+                        </thead>
+                        <tbody>${quarantineRows}</tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="incident-report-section">
+                <div class="section-label">Saldırı Türüne Göre Müdahale Önerileri</div>
+                ${playbooksHtml}
+            </div>
+
+            <div class="soc-modal-footer" style="margin-top:18px; padding-top:12px; border-top:1px solid var(--border-color);">
+                <button type="button" class="soc-btn-cancel" onclick="closeIncidentReportModal()">Kapat</button>
+                <button type="button" class="soc-btn-confirm soc-btn-primary" onclick="printIncidentReport()">Yazdır / PDF Olarak Kaydet</button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeIncidentReportModal();
+    });
+}
+
+function closeIncidentReportModal() {
+    const modal = document.getElementById('incidentReportModal');
+    if (modal) modal.remove();
+    document.body.classList.remove('incident-report-printing');
+}
+
+function printIncidentReport() {
+    document.body.classList.add('incident-report-printing');
+    window.print();
+    setTimeout(() => {
+        document.body.classList.remove('incident-report-printing');
+    }, 300);
 }

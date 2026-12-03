@@ -1,5 +1,4572 @@
 [
   {
+    "id": "1796335673094-8752",
+    "timestamp": "2026-12-03T22:07:53.094Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "isWhitelisted": false,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335671491-5153",
+    "timestamp": "2026-12-03T22:07:51.491Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "isWhitelisted": false,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335502989-2595",
+    "timestamp": "2026-12-03T22:05:02.989Z",
+    "source": "Canlı Trafik Simülatörü",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 700,
+      "duration": 1.46,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 24,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 94,
+      "isWhitelisted": false,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "700 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.16,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "700 B",
+            "to": "1510 B",
+            "delta": "+810 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +810 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 53.3,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "700 B",
+        "confidence": 94,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%53.3 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335501234-6597",
+    "timestamp": "2026-12-03T22:05:01.234Z",
+    "source": "Canlı Trafik Simülatörü",
+    "input": {
+      "sourceIp": "192.168.1.38",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 428,
+      "duration": 0.68,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 18,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 96,
+      "isWhitelisted": false,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "428 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.22,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "428 B",
+            "to": "1510 B",
+            "delta": "+1082 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +1082 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 71.5,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "428 B",
+        "confidence": 96,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%71.5 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335499401-1886",
+    "timestamp": "2026-12-03T22:04:59.401Z",
+    "source": "Canlı Trafik Simülatörü",
+    "input": {
+      "sourceIp": "45.83.64.11",
+      "isPrivate": false,
+      "ipScope": "Dış Ağ (Genel IP)",
+      "packetSize": 4788,
+      "duration": 15.1,
+      "isKnownPort": false,
+      "failedLogins": 0,
+      "requestRate": 21,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Veri Sızdırma / Şüpheli Transfer",
+      "riskLevel": "Yüksek",
+      "riskScore": 94,
+      "confidence": 99,
+      "isWhitelisted": false,
+      "recommendation": "[KARANTİNA UYARISI] 45.83.64.11 karantina listesinde kayıtlı! Veri kaybı önleme (DLP) denetimi başlatın ve bilinmeyen port çıkışını kısıtlayın.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "quarantine",
+          "node": "ÖN KONTROL [KARANTİNA]",
+          "feature": "Karantina Durumu",
+          "condition": "Kaynak IP Karantina Listesinde Kayıtlı mı?",
+          "actualValue": "Karantinada Kayıtlı (1 tetiklenme)",
+          "threshold": "Karantina Listesi",
+          "branch": "EVET",
+          "evaluation": "Kaynak IP (45.83.64.11) önceden güvenlik karantinasına alınmış."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "4788 B",
+          "threshold": "1500 B",
+          "branch": "EVET",
+          "evaluation": "Büyük boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "node_dur",
+          "node": "DÜĞÜM 1A",
+          "feature": "Bağlantı Süresi",
+          "condition": "Bağlantı Süresi < 0.5 sn?",
+          "actualValue": "15.1 sn",
+          "threshold": "0.5 sn",
+          "branch": "HAYIR",
+          "evaluation": "Uzun süreli sürekli transfer dalına yönelindi."
+        },
+        {
+          "nodeId": "node_port_trans",
+          "node": "DÜĞÜM 2B",
+          "feature": "Port Türü",
+          "condition": "Standart / Bilinen Port Kullanımı mı?",
+          "actualValue": "Bilinmeyen Port",
+          "threshold": "Standart Port",
+          "branch": "HAYIR",
+          "evaluation": "Bilinmeyen port üzerinden yetkisiz büyük transfer (Veri Sızdırma)."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": false,
+        "targetClass": "Normal Trafik",
+        "sparsity": 1,
+        "cost": 0.67,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "4788 B",
+            "to": "1450 B",
+            "delta": "-3338 B"
+          }
+        ],
+        "explanation": "Normal sınıfa geçiş için en düşük maliyetli değişim: Veri transfer paket boyutu 4788 B değerinden 1450 B eşik altına indirilmelidir."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 219.2,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "4788 B",
+        "confidence": 99,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%219.2 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335497645-6332",
+    "timestamp": "2026-12-03T22:04:57.645Z",
+    "source": "Canlı Trafik Simülatörü",
+    "input": {
+      "sourceIp": "172.16.2.19",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 397,
+      "duration": 2.7,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 13,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 96,
+      "isWhitelisted": false,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "397 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.22,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "397 B",
+            "to": "1510 B",
+            "delta": "+1113 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +1113 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 73.5,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "397 B",
+        "confidence": 96,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%73.5 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335495802-2558",
+    "timestamp": "2026-12-03T22:04:55.802Z",
+    "source": "Canlı Trafik Simülatörü",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 368,
+      "duration": 2.3,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 5,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 97,
+      "isWhitelisted": false,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "368 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.23,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "368 B",
+            "to": "1510 B",
+            "delta": "+1142 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +1142 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 75.5,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "368 B",
+        "confidence": 97,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%75.5 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335493989-3065",
+    "timestamp": "2026-12-03T22:04:53.989Z",
+    "source": "Canlı Trafik Simülatörü",
+    "input": {
+      "sourceIp": "91.132.44.19",
+      "isPrivate": false,
+      "ipScope": "Dış Ağ (Genel IP)",
+      "packetSize": 69,
+      "duration": 0.11,
+      "isKnownPort": false,
+      "failedLogins": 0,
+      "requestRate": 73,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Port Taraması ve Keşif Aktivitesi",
+      "riskLevel": "Orta",
+      "riskScore": 74,
+      "confidence": 99,
+      "isWhitelisted": false,
+      "recommendation": "Güvenlik duvarı port tarama korumasını sıkılaştırın ve tarama yapan IP adresini izlemeye alın.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "69 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "node_scan_check",
+          "node": "DÜĞÜM 1C",
+          "feature": "Port Keşif İmzası",
+          "condition": "Bilinmeyen Port + Paket < 200 B + Süre < 0.2 sn?",
+          "actualValue": "69 B, 0.11 sn, Bilinmeyen Port",
+          "threshold": "< 200 B, < 0.2 sn",
+          "branch": "EVET",
+          "evaluation": "Kısa süreli küçük paketlerle gerçekleştirilen port yoklama davranışı."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": false,
+        "targetClass": "Normal Trafik",
+        "sparsity": 1,
+        "cost": 0.15,
+        "changes": [
+          {
+            "feature": "bilinen_port",
+            "label": "Port Türü",
+            "from": "Bilinmeyen Port",
+            "to": "Standart Port",
+            "delta": "Standart servise yönlendirme"
+          }
+        ],
+        "explanation": "Normal sınıfa geçiş için en düşük maliyetli değişim: Trafik bilinmeyen portlar yerine standart/yetkili bir porta yönlendirilmelidir."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 95.4,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "69 B",
+        "confidence": 99,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%95.4 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335492951-3044",
+    "timestamp": "2026-12-03T22:04:52.951Z",
+    "source": "Canlı Trafik Simülatörü",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 791,
+      "duration": 2.23,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 94,
+      "isWhitelisted": false,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "791 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.14,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "791 B",
+            "to": "1510 B",
+            "delta": "+719 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +719 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 47.3,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "791 B",
+        "confidence": 94,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%47.3 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335431003-4355",
+    "timestamp": "2026-12-03T22:03:51.003Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "isWhitelisted": false,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335430780-5018",
+    "timestamp": "2026-12-03T22:03:50.780Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "isWhitelisted": false,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335430499-2121",
+    "timestamp": "2026-12-03T22:03:50.500Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "isWhitelisted": false,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335241064-1895",
+    "timestamp": "2026-12-03T22:00:41.064Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 1,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 99,
+      "isWhitelisted": false,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "1 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.3,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "1 B",
+            "to": "1510 B",
+            "delta": "+1509 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +1509 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 99.9,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "1 B",
+        "confidence": 99,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%99.9 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335237590-9369",
+    "timestamp": "2026-12-03T22:00:37.590Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 54046346357547550000,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Büyük Veri Transferi (Yedekleme vb.)",
+      "riskLevel": "Orta",
+      "riskScore": 45,
+      "confidence": 99,
+      "isWhitelisted": false,
+      "recommendation": "Planlı yedekleme saatleriyle karşılaştırın; mesai dışı ise oturumu inceleyin.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "54046346357547550000 B",
+          "threshold": "1500 B",
+          "branch": "EVET",
+          "evaluation": "Büyük boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "node_dur",
+          "node": "DÜĞÜM 1A",
+          "feature": "Bağlantı Süresi",
+          "condition": "Bağlantı Süresi < 0.5 sn?",
+          "actualValue": "1.6 sn",
+          "threshold": "0.5 sn",
+          "branch": "HAYIR",
+          "evaluation": "Uzun süreli sürekli transfer dalına yönelindi."
+        },
+        {
+          "nodeId": "node_port_trans",
+          "node": "DÜĞÜM 2B",
+          "feature": "Port Türü",
+          "condition": "Standart / Bilinen Port Kullanımı mı?",
+          "actualValue": "Standart Port",
+          "threshold": "Standart Port",
+          "branch": "EVET",
+          "evaluation": "Standart port üzerinden meşru büyük transfer (Yedekleme vb.)."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": false,
+        "targetClass": "Normal Trafik",
+        "sparsity": 1,
+        "cost": 10809269271509510,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "54046346357547550000 B",
+            "to": "1450 B",
+            "delta": "-54046346357547550000 B"
+          }
+        ],
+        "explanation": "Normal sınıfa geçiş için en düşük maliyetli değişim: Veri transfer paket boyutu 54046346357547550000 B değerinden 1450 B eşik altına indirilmelidir."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 3603089757169837000,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "54046346357547550000 B",
+        "confidence": 99,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%3603089757169837000 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335232729-246",
+    "timestamp": "2026-12-03T22:00:32.729Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "isWhitelisted": false,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335213233-5153",
+    "timestamp": "2026-12-03T22:00:13.233Z",
+    "source": "Canlı Trafik Simülatörü",
+    "input": {
+      "sourceIp": "185.220.101.43",
+      "isPrivate": false,
+      "ipScope": "Dış Ağ (Genel IP)",
+      "packetSize": 4388,
+      "duration": 9.7,
+      "isKnownPort": false,
+      "failedLogins": 0,
+      "requestRate": 21,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Veri Sızdırma / Şüpheli Transfer",
+      "riskLevel": "Yüksek",
+      "riskScore": 89,
+      "confidence": 99,
+      "isWhitelisted": false,
+      "recommendation": "Veri kaybı önleme (DLP) denetimi başlatın ve bilinmeyen port çıkışını kısıtlayın.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "4388 B",
+          "threshold": "1500 B",
+          "branch": "EVET",
+          "evaluation": "Büyük boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "node_dur",
+          "node": "DÜĞÜM 1A",
+          "feature": "Bağlantı Süresi",
+          "condition": "Bağlantı Süresi < 0.5 sn?",
+          "actualValue": "9.7 sn",
+          "threshold": "0.5 sn",
+          "branch": "HAYIR",
+          "evaluation": "Uzun süreli sürekli transfer dalına yönelindi."
+        },
+        {
+          "nodeId": "node_port_trans",
+          "node": "DÜĞÜM 2B",
+          "feature": "Port Türü",
+          "condition": "Standart / Bilinen Port Kullanımı mı?",
+          "actualValue": "Bilinmeyen Port",
+          "threshold": "Standart Port",
+          "branch": "HAYIR",
+          "evaluation": "Bilinmeyen port üzerinden yetkisiz büyük transfer (Veri Sızdırma)."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": false,
+        "targetClass": "Normal Trafik",
+        "sparsity": 1,
+        "cost": 0.59,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "4388 B",
+            "to": "1450 B",
+            "delta": "-2938 B"
+          }
+        ],
+        "explanation": "Normal sınıfa geçiş için en düşük maliyetli değişim: Veri transfer paket boyutu 4388 B değerinden 1450 B eşik altına indirilmelidir."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 192.5,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "4388 B",
+        "confidence": 99,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%192.5 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335211429-4790",
+    "timestamp": "2026-12-03T22:00:11.429Z",
+    "source": "Canlı Trafik Simülatörü",
+    "input": {
+      "sourceIp": "192.168.1.38",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 506,
+      "duration": 2.39,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 4,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 96,
+      "isWhitelisted": false,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "506 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.2,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "506 B",
+            "to": "1510 B",
+            "delta": "+1004 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +1004 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 66.3,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "506 B",
+        "confidence": 96,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%66.3 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335209643-822",
+    "timestamp": "2026-12-03T22:00:09.643Z",
+    "source": "Canlı Trafik Simülatörü",
+    "input": {
+      "sourceIp": "10.0.0.14",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 592,
+      "duration": 2.2,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 23,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "isWhitelisted": false,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "592 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.18,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "592 B",
+            "to": "1510 B",
+            "delta": "+918 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +918 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 60.5,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "592 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%60.5 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335207829-6329",
+    "timestamp": "2026-12-03T22:00:07.829Z",
+    "source": "Canlı Trafik Simülatörü",
+    "input": {
+      "sourceIp": "45.83.64.11",
+      "isPrivate": false,
+      "ipScope": "Dış Ağ (Genel IP)",
+      "packetSize": 2227,
+      "duration": 0.29,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 124,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "DDoS / Flood Saldırısı",
+      "riskLevel": "Yüksek",
+      "riskScore": 96,
+      "confidence": 94,
+      "isWhitelisted": false,
+      "recommendation": "WAF ve Güvenlik Duvarında IP hız sınırı uygulayın; kaynak IP adresini karantinaya alın.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "2227 B",
+          "threshold": "1500 B",
+          "branch": "EVET",
+          "evaluation": "Büyük boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "node_dur",
+          "node": "DÜĞÜM 1A",
+          "feature": "Bağlantı Süresi",
+          "condition": "Bağlantı Süresi < 0.5 sn?",
+          "actualValue": "0.29 sn",
+          "threshold": "0.5 sn",
+          "branch": "EVET",
+          "evaluation": "Kısa süreli anlık yüksek akış dalına yönelindi."
+        },
+        {
+          "nodeId": "node_rate",
+          "node": "DÜĞÜM 2A",
+          "feature": "İstek Hızı",
+          "condition": "İstek Hızı >= 80 req/s?",
+          "actualValue": "124 req/s",
+          "threshold": "80 req/s",
+          "branch": "EVET",
+          "evaluation": "Aşırı yüksek istek hızı tespit edildi (DDoS / Flood)."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": false,
+        "targetClass": "Normal Trafik",
+        "sparsity": 1,
+        "cost": 0.16,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "2227 B",
+            "to": "1450 B",
+            "delta": "-777 B"
+          }
+        ],
+        "explanation": "Normal sınıfa geçiş için en düşük maliyetli değişim: Paket Boyutu 2227 B değerinden 1450 B seviyesine indirilmelidir. Böylece kök düğümdeki yüksek paket filtresi aşılmaz ve akış doğrudan Normal olarak değerlendirilir."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 48.5,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "2227 B",
+        "confidence": 94,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%48.5 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335206022-5133",
+    "timestamp": "2026-12-03T22:00:06.022Z",
+    "source": "Canlı Trafik Simülatörü",
+    "input": {
+      "sourceIp": "172.16.40.88",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 347,
+      "duration": 5.7,
+      "isKnownPort": false,
+      "failedLogins": 5,
+      "requestRate": 34,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Kaba Kuvvet (Brute-Force) Saldırısı",
+      "riskLevel": "Yüksek",
+      "riskScore": 93,
+      "confidence": 96,
+      "isWhitelisted": false,
+      "recommendation": "Hesap kilitleme ve iki adımlı doğrulamayı (MFA) devreye alın, saldırgan IP adresini karantinaya ekleyin.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "347 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "node_bf_check",
+          "node": "DÜĞÜM 1B",
+          "feature": "Port ve Hatalı Giriş",
+          "condition": "Bilinmeyen Port VE Hatalı Giriş > 3?",
+          "actualValue": "Bilinmeyen Port, 5 Hatalı Giriş",
+          "threshold": "> 3",
+          "branch": "EVET",
+          "evaluation": "Yetkisiz portta tekrarlayan başarısız kimlik doğrulama denemeleri."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": false,
+        "targetClass": "Normal Trafik",
+        "sparsity": 1,
+        "cost": 0.15,
+        "changes": [
+          {
+            "feature": "hatali_giris",
+            "label": "Hatalı Giriş Sayısı",
+            "from": "5",
+            "to": "2",
+            "delta": "-3"
+          }
+        ],
+        "explanation": "Normal sınıfa geçiş için en düşük maliyetli değişim: Başarısız oturum açma sayısı 5 seviyesinden 2 seviyesine düşürülmelidir."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 66.7,
+        "criticalFeature": "Hatalı Giriş Sayısı",
+        "criticalThreshold": "3",
+        "actualValue": "5",
+        "confidence": 96,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%66.7 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335202666-3420",
+    "timestamp": "2026-12-03T22:00:02.666Z",
+    "source": "Canlı Trafik Simülatörü",
+    "input": {
+      "sourceIp": "172.16.2.19",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 555,
+      "duration": 2.04,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 17,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "isWhitelisted": false,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "555 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "555 B",
+            "to": "1510 B",
+            "delta": "+955 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +955 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 63,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "555 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%63 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335187796-3496",
+    "timestamp": "2026-12-03T21:59:47.796Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "isWhitelisted": false,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335133626-4829",
+    "timestamp": "2026-12-03T21:58:53.626Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 1,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 99,
+      "isWhitelisted": false,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "1 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.3,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "1 B",
+            "to": "1510 B",
+            "delta": "+1509 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +1509 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 99.9,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "1 B",
+        "confidence": 99,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%99.9 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335131052-8119",
+    "timestamp": "2026-12-03T21:58:51.052Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 1,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 99,
+      "isWhitelisted": false,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "1 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.3,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "1 B",
+            "to": "1510 B",
+            "delta": "+1509 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +1509 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 99.9,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "1 B",
+        "confidence": 99,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%99.9 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335128349-3143",
+    "timestamp": "2026-12-03T21:58:48.349Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540325365426464640,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Büyük Veri Transferi (Yedekleme vb.)",
+      "riskLevel": "Orta",
+      "riskScore": 45,
+      "confidence": 99,
+      "isWhitelisted": false,
+      "recommendation": "Planlı yedekleme saatleriyle karşılaştırın; mesai dışı ise oturumu inceleyin.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540325365426464640 B",
+          "threshold": "1500 B",
+          "branch": "EVET",
+          "evaluation": "Büyük boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "node_dur",
+          "node": "DÜĞÜM 1A",
+          "feature": "Bağlantı Süresi",
+          "condition": "Bağlantı Süresi < 0.5 sn?",
+          "actualValue": "1.6 sn",
+          "threshold": "0.5 sn",
+          "branch": "HAYIR",
+          "evaluation": "Uzun süreli sürekli transfer dalına yönelindi."
+        },
+        {
+          "nodeId": "node_port_trans",
+          "node": "DÜĞÜM 2B",
+          "feature": "Port Türü",
+          "condition": "Standart / Bilinen Port Kullanımı mı?",
+          "actualValue": "Standart Port",
+          "threshold": "Standart Port",
+          "branch": "EVET",
+          "evaluation": "Standart port üzerinden meşru büyük transfer (Yedekleme vb.)."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": false,
+        "targetClass": "Normal Trafik",
+        "sparsity": 1,
+        "cost": 108065073085292.64,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540325365426464640 B",
+            "to": "1450 B",
+            "delta": "-540325365426463170 B"
+          }
+        ],
+        "explanation": "Normal sınıfa geçiş için en düşük maliyetli değişim: Veri transfer paket boyutu 540325365426464640 B değerinden 1450 B eşik altına indirilmelidir."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 36021691028430876,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540325365426464640 B",
+        "confidence": 99,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%36021691028430876 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335126502-8184",
+    "timestamp": "2026-12-03T21:58:46.503Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 5403253654264647000,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Büyük Veri Transferi (Yedekleme vb.)",
+      "riskLevel": "Orta",
+      "riskScore": 45,
+      "confidence": 99,
+      "isWhitelisted": false,
+      "recommendation": "Planlı yedekleme saatleriyle karşılaştırın; mesai dışı ise oturumu inceleyin.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "5403253654264647000 B",
+          "threshold": "1500 B",
+          "branch": "EVET",
+          "evaluation": "Büyük boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "node_dur",
+          "node": "DÜĞÜM 1A",
+          "feature": "Bağlantı Süresi",
+          "condition": "Bağlantı Süresi < 0.5 sn?",
+          "actualValue": "1.6 sn",
+          "threshold": "0.5 sn",
+          "branch": "HAYIR",
+          "evaluation": "Uzun süreli sürekli transfer dalına yönelindi."
+        },
+        {
+          "nodeId": "node_port_trans",
+          "node": "DÜĞÜM 2B",
+          "feature": "Port Türü",
+          "condition": "Standart / Bilinen Port Kullanımı mı?",
+          "actualValue": "Standart Port",
+          "threshold": "Standart Port",
+          "branch": "EVET",
+          "evaluation": "Standart port üzerinden meşru büyük transfer (Yedekleme vb.)."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": false,
+        "targetClass": "Normal Trafik",
+        "sparsity": 1,
+        "cost": 1080650730852929.1,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "5403253654264647000 B",
+            "to": "1450 B",
+            "delta": "-5403253654264646000 B"
+          }
+        ],
+        "explanation": "Normal sınıfa geçiş için en düşük maliyetli değişim: Veri transfer paket boyutu 5403253654264647000 B değerinden 1450 B eşik altına indirilmelidir."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 360216910284309700,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "5403253654264647000 B",
+        "confidence": 99,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%360216910284309700 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335125431-2791",
+    "timestamp": "2026-12-03T21:58:45.431Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 5403253654264647000,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Büyük Veri Transferi (Yedekleme vb.)",
+      "riskLevel": "Orta",
+      "riskScore": 45,
+      "confidence": 99,
+      "isWhitelisted": false,
+      "recommendation": "Planlı yedekleme saatleriyle karşılaştırın; mesai dışı ise oturumu inceleyin.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "5403253654264647000 B",
+          "threshold": "1500 B",
+          "branch": "EVET",
+          "evaluation": "Büyük boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "node_dur",
+          "node": "DÜĞÜM 1A",
+          "feature": "Bağlantı Süresi",
+          "condition": "Bağlantı Süresi < 0.5 sn?",
+          "actualValue": "1.6 sn",
+          "threshold": "0.5 sn",
+          "branch": "HAYIR",
+          "evaluation": "Uzun süreli sürekli transfer dalına yönelindi."
+        },
+        {
+          "nodeId": "node_port_trans",
+          "node": "DÜĞÜM 2B",
+          "feature": "Port Türü",
+          "condition": "Standart / Bilinen Port Kullanımı mı?",
+          "actualValue": "Standart Port",
+          "threshold": "Standart Port",
+          "branch": "EVET",
+          "evaluation": "Standart port üzerinden meşru büyük transfer (Yedekleme vb.)."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": false,
+        "targetClass": "Normal Trafik",
+        "sparsity": 1,
+        "cost": 1080650730852929.1,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "5403253654264647000 B",
+            "to": "1450 B",
+            "delta": "-5403253654264646000 B"
+          }
+        ],
+        "explanation": "Normal sınıfa geçiş için en düşük maliyetli değişim: Veri transfer paket boyutu 5403253654264647000 B değerinden 1450 B eşik altına indirilmelidir."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 360216910284309700,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "5403253654264647000 B",
+        "confidence": 99,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%360216910284309700 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335125376-9404",
+    "timestamp": "2026-12-03T21:58:45.376Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 5403253654264647000,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Büyük Veri Transferi (Yedekleme vb.)",
+      "riskLevel": "Orta",
+      "riskScore": 45,
+      "confidence": 99,
+      "isWhitelisted": false,
+      "recommendation": "Planlı yedekleme saatleriyle karşılaştırın; mesai dışı ise oturumu inceleyin.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "5403253654264647000 B",
+          "threshold": "1500 B",
+          "branch": "EVET",
+          "evaluation": "Büyük boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "node_dur",
+          "node": "DÜĞÜM 1A",
+          "feature": "Bağlantı Süresi",
+          "condition": "Bağlantı Süresi < 0.5 sn?",
+          "actualValue": "1.6 sn",
+          "threshold": "0.5 sn",
+          "branch": "HAYIR",
+          "evaluation": "Uzun süreli sürekli transfer dalına yönelindi."
+        },
+        {
+          "nodeId": "node_port_trans",
+          "node": "DÜĞÜM 2B",
+          "feature": "Port Türü",
+          "condition": "Standart / Bilinen Port Kullanımı mı?",
+          "actualValue": "Standart Port",
+          "threshold": "Standart Port",
+          "branch": "EVET",
+          "evaluation": "Standart port üzerinden meşru büyük transfer (Yedekleme vb.)."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": false,
+        "targetClass": "Normal Trafik",
+        "sparsity": 1,
+        "cost": 1080650730852929.1,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "5403253654264647000 B",
+            "to": "1450 B",
+            "delta": "-5403253654264646000 B"
+          }
+        ],
+        "explanation": "Normal sınıfa geçiş için en düşük maliyetli değişim: Veri transfer paket boyutu 5403253654264647000 B değerinden 1450 B eşik altına indirilmelidir."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 360216910284309700,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "5403253654264647000 B",
+        "confidence": 99,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%360216910284309700 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335124949-2877",
+    "timestamp": "2026-12-03T21:58:44.949Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 5403253654264647000,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Büyük Veri Transferi (Yedekleme vb.)",
+      "riskLevel": "Orta",
+      "riskScore": 45,
+      "confidence": 99,
+      "isWhitelisted": false,
+      "recommendation": "Planlı yedekleme saatleriyle karşılaştırın; mesai dışı ise oturumu inceleyin.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "5403253654264647000 B",
+          "threshold": "1500 B",
+          "branch": "EVET",
+          "evaluation": "Büyük boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "node_dur",
+          "node": "DÜĞÜM 1A",
+          "feature": "Bağlantı Süresi",
+          "condition": "Bağlantı Süresi < 0.5 sn?",
+          "actualValue": "1.6 sn",
+          "threshold": "0.5 sn",
+          "branch": "HAYIR",
+          "evaluation": "Uzun süreli sürekli transfer dalına yönelindi."
+        },
+        {
+          "nodeId": "node_port_trans",
+          "node": "DÜĞÜM 2B",
+          "feature": "Port Türü",
+          "condition": "Standart / Bilinen Port Kullanımı mı?",
+          "actualValue": "Standart Port",
+          "threshold": "Standart Port",
+          "branch": "EVET",
+          "evaluation": "Standart port üzerinden meşru büyük transfer (Yedekleme vb.)."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": false,
+        "targetClass": "Normal Trafik",
+        "sparsity": 1,
+        "cost": 1080650730852929.1,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "5403253654264647000 B",
+            "to": "1450 B",
+            "delta": "-5403253654264646000 B"
+          }
+        ],
+        "explanation": "Normal sınıfa geçiş için en düşük maliyetli değişim: Veri transfer paket boyutu 5403253654264647000 B değerinden 1450 B eşik altına indirilmelidir."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 360216910284309700,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "5403253654264647000 B",
+        "confidence": 99,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%360216910284309700 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335119682-7138",
+    "timestamp": "2026-12-03T21:58:39.682Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "isWhitelisted": false,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "whitelist",
+          "node": "ADIM 0 [WHITELIST ÖN KONTROLÜ]",
+          "feature": "Güvenli IP Listesi",
+          "condition": "Kaynak IP Güvenli Liste (Whitelist) İçinde mi?",
+          "actualValue": "Kayıtlı Değil",
+          "threshold": "Whitelist",
+          "branch": "HAYIR",
+          "evaluation": "Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi."
+        },
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335022252-3456",
+    "timestamp": "2026-12-03T21:57:02.252Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540634653665,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Büyük Veri Transferi (Yedekleme vb.)",
+      "riskLevel": "Orta",
+      "riskScore": 45,
+      "confidence": 99,
+      "recommendation": "Planlı yedekleme saatleriyle karşılaştırın; mesai dışı ise oturumu inceleyin.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540634653665 B",
+          "threshold": "1500 B",
+          "branch": "EVET",
+          "evaluation": "Büyük boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "node_dur",
+          "node": "DÜĞÜM 1A",
+          "feature": "Bağlantı Süresi",
+          "condition": "Bağlantı Süresi < 0.5 sn?",
+          "actualValue": "1.6 sn",
+          "threshold": "0.5 sn",
+          "branch": "HAYIR",
+          "evaluation": "Uzun süreli sürekli transfer dalına yönelindi."
+        },
+        {
+          "nodeId": "node_port_trans",
+          "node": "DÜĞÜM 2B",
+          "feature": "Port Türü",
+          "condition": "Standart / Bilinen Port Kullanımı mı?",
+          "actualValue": "Standart Port",
+          "threshold": "Standart Port",
+          "branch": "EVET",
+          "evaluation": "Standart port üzerinden meşru büyük transfer (Yedekleme vb.)."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": false,
+        "targetClass": "Normal Trafik",
+        "sparsity": 1,
+        "cost": 108126930.44,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540634653665 B",
+            "to": "1450 B",
+            "delta": "-540634652215 B"
+          }
+        ],
+        "explanation": "Normal sınıfa geçiş için en düşük maliyetli değişim: Veri transfer paket boyutu 540634653665 B değerinden 1450 B eşik altına indirilmelidir."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 36042310144.3,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540634653665 B",
+        "confidence": 99,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%36042310144.3 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335021158-9448",
+    "timestamp": "2026-12-03T21:57:01.158Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 5406346536657574,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Büyük Veri Transferi (Yedekleme vb.)",
+      "riskLevel": "Orta",
+      "riskScore": 45,
+      "confidence": 99,
+      "recommendation": "Planlı yedekleme saatleriyle karşılaştırın; mesai dışı ise oturumu inceleyin.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "5406346536657574 B",
+          "threshold": "1500 B",
+          "branch": "EVET",
+          "evaluation": "Büyük boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "node_dur",
+          "node": "DÜĞÜM 1A",
+          "feature": "Bağlantı Süresi",
+          "condition": "Bağlantı Süresi < 0.5 sn?",
+          "actualValue": "1.6 sn",
+          "threshold": "0.5 sn",
+          "branch": "HAYIR",
+          "evaluation": "Uzun süreli sürekli transfer dalına yönelindi."
+        },
+        {
+          "nodeId": "node_port_trans",
+          "node": "DÜĞÜM 2B",
+          "feature": "Port Türü",
+          "condition": "Standart / Bilinen Port Kullanımı mı?",
+          "actualValue": "Standart Port",
+          "threshold": "Standart Port",
+          "branch": "EVET",
+          "evaluation": "Standart port üzerinden meşru büyük transfer (Yedekleme vb.)."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": false,
+        "targetClass": "Normal Trafik",
+        "sparsity": 1,
+        "cost": 1081269307331.22,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "5406346536657574 B",
+            "to": "1450 B",
+            "delta": "-5406346536656124 B"
+          }
+        ],
+        "explanation": "Normal sınıfa geçiş için en düşük maliyetli değişim: Veri transfer paket boyutu 5406346536657574 B değerinden 1450 B eşik altına indirilmelidir."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 360423102443738.3,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "5406346536657574 B",
+        "confidence": 99,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%360423102443738.3 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335020708-5645",
+    "timestamp": "2026-12-03T21:57:00.708Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 54063465366575740,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Büyük Veri Transferi (Yedekleme vb.)",
+      "riskLevel": "Orta",
+      "riskScore": 45,
+      "confidence": 99,
+      "recommendation": "Planlı yedekleme saatleriyle karşılaştırın; mesai dışı ise oturumu inceleyin.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "54063465366575740 B",
+          "threshold": "1500 B",
+          "branch": "EVET",
+          "evaluation": "Büyük boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "node_dur",
+          "node": "DÜĞÜM 1A",
+          "feature": "Bağlantı Süresi",
+          "condition": "Bağlantı Süresi < 0.5 sn?",
+          "actualValue": "1.6 sn",
+          "threshold": "0.5 sn",
+          "branch": "HAYIR",
+          "evaluation": "Uzun süreli sürekli transfer dalına yönelindi."
+        },
+        {
+          "nodeId": "node_port_trans",
+          "node": "DÜĞÜM 2B",
+          "feature": "Port Türü",
+          "condition": "Standart / Bilinen Port Kullanımı mı?",
+          "actualValue": "Standart Port",
+          "threshold": "Standart Port",
+          "branch": "EVET",
+          "evaluation": "Standart port üzerinden meşru büyük transfer (Yedekleme vb.)."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": false,
+        "targetClass": "Normal Trafik",
+        "sparsity": 1,
+        "cost": 10812693073314.86,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "54063465366575740 B",
+            "to": "1450 B",
+            "delta": "-54063465366574296 B"
+          }
+        ],
+        "explanation": "Normal sınıfa geçiş için en düşük maliyetli değişim: Veri transfer paket boyutu 54063465366575740 B değerinden 1450 B eşik altına indirilmelidir."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 3604231024438283,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "54063465366575740 B",
+        "confidence": 99,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%3604231024438283 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335019875-9170",
+    "timestamp": "2026-12-03T21:56:59.875Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 54063465366575750000,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Büyük Veri Transferi (Yedekleme vb.)",
+      "riskLevel": "Orta",
+      "riskScore": 45,
+      "confidence": 99,
+      "recommendation": "Planlı yedekleme saatleriyle karşılaştırın; mesai dışı ise oturumu inceleyin.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "54063465366575750000 B",
+          "threshold": "1500 B",
+          "branch": "EVET",
+          "evaluation": "Büyük boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "node_dur",
+          "node": "DÜĞÜM 1A",
+          "feature": "Bağlantı Süresi",
+          "condition": "Bağlantı Süresi < 0.5 sn?",
+          "actualValue": "1.6 sn",
+          "threshold": "0.5 sn",
+          "branch": "HAYIR",
+          "evaluation": "Uzun süreli sürekli transfer dalına yönelindi."
+        },
+        {
+          "nodeId": "node_port_trans",
+          "node": "DÜĞÜM 2B",
+          "feature": "Port Türü",
+          "condition": "Standart / Bilinen Port Kullanımı mı?",
+          "actualValue": "Standart Port",
+          "threshold": "Standart Port",
+          "branch": "EVET",
+          "evaluation": "Standart port üzerinden meşru büyük transfer (Yedekleme vb.)."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": false,
+        "targetClass": "Normal Trafik",
+        "sparsity": 1,
+        "cost": 10812693073315150,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "54063465366575750000 B",
+            "to": "1450 B",
+            "delta": "-54063465366575750000 B"
+          }
+        ],
+        "explanation": "Normal sınıfa geçiş için en düşük maliyetli değişim: Veri transfer paket boyutu 54063465366575750000 B değerinden 1450 B eşik altına indirilmelidir."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 3604231024438383000,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "54063465366575750000 B",
+        "confidence": 99,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%3604231024438383000 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335017187-7294",
+    "timestamp": "2026-12-03T21:56:57.187Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540634653665757500000,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Büyük Veri Transferi (Yedekleme vb.)",
+      "riskLevel": "Orta",
+      "riskScore": 45,
+      "confidence": 99,
+      "recommendation": "Planlı yedekleme saatleriyle karşılaştırın; mesai dışı ise oturumu inceleyin.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540634653665757500000 B",
+          "threshold": "1500 B",
+          "branch": "EVET",
+          "evaluation": "Büyük boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "node_dur",
+          "node": "DÜĞÜM 1A",
+          "feature": "Bağlantı Süresi",
+          "condition": "Bağlantı Süresi < 0.5 sn?",
+          "actualValue": "1.6 sn",
+          "threshold": "0.5 sn",
+          "branch": "HAYIR",
+          "evaluation": "Uzun süreli sürekli transfer dalına yönelindi."
+        },
+        {
+          "nodeId": "node_port_trans",
+          "node": "DÜĞÜM 2B",
+          "feature": "Port Türü",
+          "condition": "Standart / Bilinen Port Kullanımı mı?",
+          "actualValue": "Standart Port",
+          "threshold": "Standart Port",
+          "branch": "EVET",
+          "evaluation": "Standart port üzerinden meşru büyük transfer (Yedekleme vb.)."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": false,
+        "targetClass": "Normal Trafik",
+        "sparsity": 1,
+        "cost": 108126930733151500,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540634653665757500000 B",
+            "to": "1450 B",
+            "delta": "-540634653665757500000 B"
+          }
+        ],
+        "explanation": "Normal sınıfa geçiş için en düşük maliyetli değişim: Veri transfer paket boyutu 540634653665757500000 B değerinden 1450 B eşik altına indirilmelidir."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 36042310244383834000,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540634653665757500000 B",
+        "confidence": 99,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%36042310244383834000 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335015207-1510",
+    "timestamp": "2026-12-03T21:56:55.207Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 5406346536657,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Büyük Veri Transferi (Yedekleme vb.)",
+      "riskLevel": "Orta",
+      "riskScore": 45,
+      "confidence": 99,
+      "recommendation": "Planlı yedekleme saatleriyle karşılaştırın; mesai dışı ise oturumu inceleyin.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "5406346536657 B",
+          "threshold": "1500 B",
+          "branch": "EVET",
+          "evaluation": "Büyük boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "node_dur",
+          "node": "DÜĞÜM 1A",
+          "feature": "Bağlantı Süresi",
+          "condition": "Bağlantı Süresi < 0.5 sn?",
+          "actualValue": "1.6 sn",
+          "threshold": "0.5 sn",
+          "branch": "HAYIR",
+          "evaluation": "Uzun süreli sürekli transfer dalına yönelindi."
+        },
+        {
+          "nodeId": "node_port_trans",
+          "node": "DÜĞÜM 2B",
+          "feature": "Port Türü",
+          "condition": "Standart / Bilinen Port Kullanımı mı?",
+          "actualValue": "Standart Port",
+          "threshold": "Standart Port",
+          "branch": "EVET",
+          "evaluation": "Standart port üzerinden meşru büyük transfer (Yedekleme vb.)."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": false,
+        "targetClass": "Normal Trafik",
+        "sparsity": 1,
+        "cost": 1081269307.04,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "5406346536657 B",
+            "to": "1450 B",
+            "delta": "-5406346535207 B"
+          }
+        ],
+        "explanation": "Normal sınıfa geçiş için en düşük maliyetli değişim: Veri transfer paket boyutu 5406346536657 B değerinden 1450 B eşik altına indirilmelidir."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 360423102343.8,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "5406346536657 B",
+        "confidence": 99,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%360423102343.8 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335014560-3350",
+    "timestamp": "2026-12-03T21:56:54.560Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 5406346536,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Büyük Veri Transferi (Yedekleme vb.)",
+      "riskLevel": "Orta",
+      "riskScore": 45,
+      "confidence": 99,
+      "recommendation": "Planlı yedekleme saatleriyle karşılaştırın; mesai dışı ise oturumu inceleyin.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "5406346536 B",
+          "threshold": "1500 B",
+          "branch": "EVET",
+          "evaluation": "Büyük boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "node_dur",
+          "node": "DÜĞÜM 1A",
+          "feature": "Bağlantı Süresi",
+          "condition": "Bağlantı Süresi < 0.5 sn?",
+          "actualValue": "1.6 sn",
+          "threshold": "0.5 sn",
+          "branch": "HAYIR",
+          "evaluation": "Uzun süreli sürekli transfer dalına yönelindi."
+        },
+        {
+          "nodeId": "node_port_trans",
+          "node": "DÜĞÜM 2B",
+          "feature": "Port Türü",
+          "condition": "Standart / Bilinen Port Kullanımı mı?",
+          "actualValue": "Standart Port",
+          "threshold": "Standart Port",
+          "branch": "EVET",
+          "evaluation": "Standart port üzerinden meşru büyük transfer (Yedekleme vb.)."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": false,
+        "targetClass": "Normal Trafik",
+        "sparsity": 1,
+        "cost": 1081269.02,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "5406346536 B",
+            "to": "1450 B",
+            "delta": "-5406345086 B"
+          }
+        ],
+        "explanation": "Normal sınıfa geçiş için en düşük maliyetli değişim: Veri transfer paket boyutu 5406346536 B değerinden 1450 B eşik altına indirilmelidir."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 360423002.4,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "5406346536 B",
+        "confidence": 99,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%360423002.4 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796335010118-8912",
+    "timestamp": "2026-12-03T21:56:50.118Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796334776554-4016",
+    "timestamp": "2026-12-03T21:52:56.554Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796334776288-8",
+    "timestamp": "2026-12-03T21:52:56.288Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796334776082-383",
+    "timestamp": "2026-12-03T21:52:56.082Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796334775809-4590",
+    "timestamp": "2026-12-03T21:52:55.809Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796334775581-1750",
+    "timestamp": "2026-12-03T21:52:55.581Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796334775285-8430",
+    "timestamp": "2026-12-03T21:52:55.285Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796334775050-4573",
+    "timestamp": "2026-12-03T21:52:55.050Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796334583240-8581",
+    "timestamp": "2026-12-03T21:49:43.240Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540343435,
+      "duration": 1.6,
+      "isKnownPort": false,
+      "failedLogins": 0,
+      "requestRate": 1,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Veri Sızdırma / Şüpheli Transfer",
+      "riskLevel": "Yüksek",
+      "riskScore": 89,
+      "confidence": 99,
+      "recommendation": "Veri kaybı önleme (DLP) denetimi başlatın ve bilinmeyen port çıkışını kısıtlayın.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540343435 B",
+          "threshold": "1500 B",
+          "branch": "EVET",
+          "evaluation": "Büyük boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "node_dur",
+          "node": "DÜĞÜM 1A",
+          "feature": "Bağlantı Süresi",
+          "condition": "Bağlantı Süresi < 0.5 sn?",
+          "actualValue": "1.6 sn",
+          "threshold": "0.5 sn",
+          "branch": "HAYIR",
+          "evaluation": "Uzun süreli sürekli transfer dalına yönelindi."
+        },
+        {
+          "nodeId": "node_port_trans",
+          "node": "DÜĞÜM 2B",
+          "feature": "Port Türü",
+          "condition": "Standart / Bilinen Port Kullanımı mı?",
+          "actualValue": "Bilinmeyen Port",
+          "threshold": "Standart Port",
+          "branch": "HAYIR",
+          "evaluation": "Bilinmeyen port üzerinden yetkisiz büyük transfer (Veri Sızdırma)."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": false,
+        "targetClass": "Normal Trafik",
+        "sparsity": 1,
+        "cost": 108068.4,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540343435 B",
+            "to": "1450 B",
+            "delta": "-540341985 B"
+          }
+        ],
+        "explanation": "Normal sınıfa geçiş için en düşük maliyetli değişim: Veri transfer paket boyutu 540343435 B değerinden 1450 B eşik altına indirilmelidir."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 36022795.7,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540343435 B",
+        "confidence": 99,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%36022795.7 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796334579770-7261",
+    "timestamp": "2026-12-03T21:49:39.770Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540343435,
+      "duration": 1.6,
+      "isKnownPort": false,
+      "failedLogins": 0,
+      "requestRate": 1,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Veri Sızdırma / Şüpheli Transfer",
+      "riskLevel": "Yüksek",
+      "riskScore": 89,
+      "confidence": 99,
+      "recommendation": "Veri kaybı önleme (DLP) denetimi başlatın ve bilinmeyen port çıkışını kısıtlayın.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540343435 B",
+          "threshold": "1500 B",
+          "branch": "EVET",
+          "evaluation": "Büyük boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "node_dur",
+          "node": "DÜĞÜM 1A",
+          "feature": "Bağlantı Süresi",
+          "condition": "Bağlantı Süresi < 0.5 sn?",
+          "actualValue": "1.6 sn",
+          "threshold": "0.5 sn",
+          "branch": "HAYIR",
+          "evaluation": "Uzun süreli sürekli transfer dalına yönelindi."
+        },
+        {
+          "nodeId": "node_port_trans",
+          "node": "DÜĞÜM 2B",
+          "feature": "Port Türü",
+          "condition": "Standart / Bilinen Port Kullanımı mı?",
+          "actualValue": "Bilinmeyen Port",
+          "threshold": "Standart Port",
+          "branch": "HAYIR",
+          "evaluation": "Bilinmeyen port üzerinden yetkisiz büyük transfer (Veri Sızdırma)."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": false,
+        "targetClass": "Normal Trafik",
+        "sparsity": 1,
+        "cost": 108068.4,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540343435 B",
+            "to": "1450 B",
+            "delta": "-540341985 B"
+          }
+        ],
+        "explanation": "Normal sınıfa geçiş için en düşük maliyetli değişim: Veri transfer paket boyutu 540343435 B değerinden 1450 B eşik altına indirilmelidir."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 36022795.7,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540343435 B",
+        "confidence": 99,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%36022795.7 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796334576304-6202",
+    "timestamp": "2026-12-03T21:49:36.304Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": false,
+      "failedLogins": 0,
+      "requestRate": 1,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796334575975-3283",
+    "timestamp": "2026-12-03T21:49:35.975Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": false,
+      "failedLogins": 0,
+      "requestRate": 1,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796334574371-710",
+    "timestamp": "2026-12-03T21:49:34.371Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 1,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796334573894-9063",
+    "timestamp": "2026-12-03T21:49:33.894Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 1,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796334569948-4881",
+    "timestamp": "2026-12-03T21:49:29.948Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796334569158-4048",
+    "timestamp": "2026-12-03T21:49:29.158Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796334568162-9673",
+    "timestamp": "2026-12-03T21:49:28.162Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796334567517-4061",
+    "timestamp": "2026-12-03T21:49:27.517Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796334567202-1131",
+    "timestamp": "2026-12-03T21:49:27.202Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
+    "id": "1796334553268-3757",
+    "timestamp": "2026-12-03T21:49:13.268Z",
+    "source": "Manuel Analiz",
+    "input": {
+      "sourceIp": "192.168.1.24",
+      "isPrivate": true,
+      "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+      "packetSize": 540,
+      "duration": 1.6,
+      "isKnownPort": true,
+      "failedLogins": 0,
+      "requestRate": 12,
+      "actualLabel": null
+    },
+    "output": {
+      "attackType": "Normal Trafik",
+      "riskLevel": "Düşük",
+      "riskScore": 10,
+      "confidence": 95,
+      "recommendation": "Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.",
+      "decisionPath": [
+        {
+          "nodeId": "root",
+          "node": "KÖK DÜĞÜM",
+          "feature": "Paket Boyutu",
+          "condition": "Paket Boyutu > 1500 B?",
+          "actualValue": "540 B",
+          "threshold": "1500 B",
+          "branch": "HAYIR",
+          "evaluation": "Standart boyutlu paket akışı dalına yönelindi."
+        },
+        {
+          "nodeId": "leaf_normal",
+          "node": "DÜĞÜM 1E",
+          "feature": "Genel Eşik Kontrolü",
+          "condition": "Tüm güvenlik parametreleri normal sınırlar dahilinde mi?",
+          "actualValue": "Güvenli Değerler",
+          "threshold": "Normal Aralık",
+          "branch": "EVET",
+          "evaluation": "Ağ parametreleri standart profil ile tam uyumlu."
+        }
+      ],
+      "counterfactuals": {
+        "isAlreadyNormal": true,
+        "targetClass": "DDoS / Flood Saldırısı",
+        "sparsity": 1,
+        "cost": 0.19,
+        "changes": [
+          {
+            "feature": "paket_boyutu",
+            "label": "Paket Boyutu",
+            "from": "540 B",
+            "to": "1510 B",
+            "delta": "+970 B"
+          }
+        ],
+        "explanation": "Mevcut akış zaten \"Normal Trafik\" profilindedir. Karşı-olgusal sınır analizi: Paket boyutu +970 B artırılır ve bağlantı süresi < 0.5 sn olursa akış doğrudan saldırı sınıfına geçer."
+      },
+      "boundarySensitivity": {
+        "sensitivityLevel": "Düşük (Kararlı)",
+        "isBoundaryDecision": false,
+        "marginPercentage": 64,
+        "criticalFeature": "Paket Boyutu",
+        "criticalThreshold": "1500 B",
+        "actualValue": "540 B",
+        "confidence": 95,
+        "message": "Parametreler karar eşik sınırlarından belirgin biçimde uzaktadır (%64 mesafe). Yüksek karar güveni ve kararlılık tespit edildi."
+      }
+    }
+  },
+  {
     "id": "1795381644152-285",
     "timestamp": "2026-11-22T21:07:24.152Z",
     "source": "Manuel Analiz",

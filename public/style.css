@@ -1893,11 +1893,204 @@ tbody tr:hover {
     display: none;
 }
 
+/* ==========================================================================
+   CANLI TRAFİK SİMÜLATÖRÜ, WHITELIST & GÜVENLİK OLAY RAPORU
+   ========================================================================== */
+.quarantine-whitelist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 18px;
+    align-items: start;
+}
+
+.qw-panel {
+    background: var(--bg-card-sub);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+}
+
+.whitelist-notice {
+    margin-top: 10px;
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    background: rgba(22, 163, 74, 0.12);
+    border: 1px solid rgba(22, 163, 74, 0.45);
+    border-left: 3px solid #16a34a;
+    border-radius: var(--radius-sm);
+    color: #bbf7d0;
+    font-size: 0.82rem;
+    line-height: 1.45;
+}
+
+.badge-whitelist {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: rgba(22, 163, 74, 0.14);
+    color: #4ade80;
+    border: 1px solid rgba(22, 163, 74, 0.35);
+    white-space: nowrap;
+}
+
+.sim-scenario-btn {
+    font-size: 0.78rem;
+    padding: 6px 12px;
+}
+
+.sim-btn-danger {
+    color: #f87171;
+    border-color: rgba(220, 38, 38, 0.4);
+}
+.sim-btn-danger:hover {
+    background: rgba(220, 38, 38, 0.12);
+    border-color: #dc2626;
+}
+
+.sim-btn-amber {
+    color: #fbbf24;
+    border-color: rgba(217, 119, 6, 0.4);
+}
+.sim-btn-amber:hover {
+    background: rgba(217, 119, 6, 0.12);
+    border-color: #d97706;
+}
+
+.sim-btn-safe {
+    color: #4ade80;
+    border-color: rgba(22, 163, 74, 0.4);
+}
+.sim-btn-safe:hover {
+    background: rgba(22, 163, 74, 0.12);
+    border-color: #16a34a;
+}
+
+.sim-row {
+    cursor: pointer;
+    transition: background 0.12s ease;
+}
+
+.sim-row-threat {
+    background: rgba(220, 38, 38, 0.07);
+}
+.sim-row-threat td:first-child {
+    border-left: 3px solid #dc2626;
+}
+
+.sim-row-med {
+    background: rgba(217, 119, 6, 0.06);
+}
+.sim-row-med td:first-child {
+    border-left: 3px solid #d97706;
+}
+
+.sim-row-whitelist {
+    background: rgba(22, 163, 74, 0.06);
+}
+.sim-row-whitelist td:first-child {
+    border-left: 3px solid #16a34a;
+}
+
+.sim-row-selected {
+    outline: 1px solid #3b82f6;
+    background: rgba(59, 130, 246, 0.1) !important;
+}
+
+/* Güvenlik Olay Raporu Modalı */
+.incident-report-modal-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    max-width: 860px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65);
+}
+
+.incident-report-section {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-color);
+}
+
+.incident-report-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.incident-kpi {
+    background: var(--bg-card-sub);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+}
+
+.incident-kpi-label {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+}
+
+.incident-kpi-val {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 2px;
+}
+
+.incident-playbook-item {
+    background: var(--bg-card-sub);
+    border: 1px solid var(--border-color);
+    border-left: 3px solid var(--accent-blue);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: 0.82rem;
+    line-height: 1.45;
+}
+
 @media print {
     body {
         background: #ffffff !important;
         color: #000000 !important;
         padding: 0 !important;
+    }
+    body.incident-report-printing .wrapper {
+        display: none !important;
+    }
+    body.incident-report-printing #incidentReportModal {
+        position: static !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        display: block !important;
+    }
+    body.incident-report-printing .incident-report-modal-card {
+        max-width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+    }
+    body.incident-report-printing .incident-kpi,
+    body.incident-report-printing .incident-playbook-item {
+        background: #f8fafc !important;
+        border-color: #cbd5e1 !important;
+        color: #0f172a !important;
+    }
+    body.incident-report-printing .incident-kpi-val,
+    body.incident-report-printing .soc-modal-title {
+        color: #0f172a !important;
+    }
+    body.incident-report-printing .soc-modal-footer {
+        display: none !important;
     }
     .print-only-header {
         display: block !important;

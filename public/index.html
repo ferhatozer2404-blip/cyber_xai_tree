@@ -26,6 +26,7 @@
         </div>
         <nav class="nav-links">
             <a class="nav-link active" href="/index.html">Tekil Analiz</a>
+            <a class="nav-link" href="/simulator.html">Canlı Trafik / Simülatör</a>
             <a class="nav-link" href="/batch.html">CSV Toplu Analiz</a>
             <a class="nav-link" href="/logs.html">Log ve Karantina Kayıtları</a>
         </nav>
@@ -117,6 +118,11 @@
                         <div id="resType" class="result-banner-title">Normal Trafik</div>
                     </div>
                     <span id="resRisk" class="risk-badge badge-low">Düşük Risk</span>
+                </div>
+
+                <!-- Whitelist (Güvenli IP Listesi) Bilgilendirme Alanı -->
+                <div id="resWhitelistBanner" class="whitelist-notice" style="display:none;">
+                    <strong>Adım 0 — Güvenli Liste (Whitelist) Kapsamında:</strong> Otomatik Karantina Uygulanmadı.
                 </div>
 
                 <!-- 4'lü Önemli Metrik Kutuları -->

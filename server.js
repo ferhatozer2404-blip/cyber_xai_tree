@@ -19,15 +19,43 @@ app.get('/', (req, res) => {
     res.sendFile(path.join(publicDir, 'index.html'));
 });
 
-// Log ve Karantina dosyalarının hazırlanması
+// Log, Karantina ve Whitelist dosyalarının hazırlanması
 const logDir = path.join(__dirname, 'logs');
 const logFilePath = path.join(logDir, 'analysis_history.json');
 const quarantineFilePath = path.join(logDir, 'quarantine_ips.json');
+const whitelistFilePath = path.join(logDir, 'whitelist_ips.json');
 const batchMetaFilePath = path.join(logDir, 'last_batch_meta.json');
+
+const DEFAULT_WHITELIST_IPS = [
+    {
+        ip: '192.168.1.10',
+        label: 'Kurumsal Ağ Geçidi / Güvenli Sunucu',
+        isPrivate: true,
+        ipScope: 'Yerel Ağ (Özel IP - RFC 1918)',
+        addedAt: '2026-11-22T00:00:00.000Z'
+    },
+    {
+        ip: '10.0.0.5',
+        label: 'Merkezi Yedekleme ve İzleme Sunucusu',
+        isPrivate: true,
+        ipScope: 'Yerel Ağ (Özel IP - RFC 1918)',
+        addedAt: '2026-11-22T00:00:00.000Z'
+    },
+    {
+        ip: '172.16.1.25',
+        label: 'SOC Yönetim İstasyonu',
+        isPrivate: true,
+        ipScope: 'Yerel Ağ (Özel IP - RFC 1918)',
+        addedAt: '2026-11-22T00:00:00.000Z'
+    }
+];
 
 if (!fs.existsSync(logDir)) fs.mkdirSync(logDir, { recursive: true });
 if (!fs.existsSync(logFilePath)) fs.writeFileSync(logFilePath, '[]', 'utf8');
 if (!fs.existsSync(quarantineFilePath)) fs.writeFileSync(quarantineFilePath, '[]', 'utf8');
+if (!fs.existsSync(whitelistFilePath)) {
+    fs.writeFileSync(whitelistFilePath, JSON.stringify(DEFAULT_WHITELIST_IPS, null, 2), 'utf8');
+}
 
 // Hafızada son toplu analiz dağılımı (Dağılım Kayması / Drift hesaplaması için)
 let previousBatchDistribution = null;
@@ -1491,9 +1519,13 @@ function getSocPlaybook(attackType, data) {
 function classifyTraffic(rawData, rawThresholds = {}) {
     const data = normalizeInput(rawData);
     const t = normalizeThresholds(rawThresholds);
+    const whitelistList = readJsonSafe(whitelistFilePath);
+    const whitelistItem = whitelistList.find(item => item.ip === data.sourceIp);
+    const isWhitelisted = Boolean(whitelistItem);
+
     const quarantineList = readJsonSafe(quarantineFilePath);
     const quarantineItem = quarantineList.find(item => item.ip === data.sourceIp);
-    const isQuarantined = Boolean(quarantineItem);
+    const isQuarantined = !isWhitelisted && Boolean(quarantineItem);
 
     const decisionPath = [];
     const activeNodeIds = ['root'];
@@ -1503,13 +1535,27 @@ function classifyTraffic(rawData, rawThresholds = {}) {
     let riskScore = 10;
     let recommendation = 'Trafik normal ağ profiliyle uyumlu. Standart izleme yeterlidir.';
 
+    // ADIM 0: Whitelist (Güvenli IP Listesi) Ön Kontrolü
+    decisionPath.push({
+        nodeId: 'whitelist',
+        node: 'ADIM 0 [WHITELIST ÖN KONTROLÜ]',
+        feature: 'Güvenli IP Listesi',
+        condition: 'Kaynak IP Güvenli Liste (Whitelist) İçinde mi?',
+        actualValue: isWhitelisted ? `Kayıtlı (${whitelistItem.label || 'Güvenli IP'})` : 'Kayıtlı Değil',
+        threshold: 'Whitelist',
+        branch: isWhitelisted ? 'EVET' : 'HAYIR',
+        evaluation: isWhitelisted
+            ? 'Güvenli Liste (Whitelist) Kapsamında — Otomatik Karantina Uygulanmadı.'
+            : 'Kaynak IP güvenli listede değil; standart karar ağacı değerlendirmesine geçildi.'
+    });
+
     if (isQuarantined) {
         decisionPath.push({
             nodeId: 'quarantine',
             node: 'ÖN KONTROL [KARANTİNA]',
             feature: 'Karantina Durumu',
             condition: 'Kaynak IP Karantina Listesinde Kayıtlı mı?',
-            actualValue: 'Karantinada Kayıtlı',
+            actualValue: `Karantinada Kayıtlı (${quarantineItem.triggerCount || 1} tetiklenme)`,
             threshold: 'Karantina Listesi',
             branch: 'EVET',
             evaluation: `Kaynak IP (${data.sourceIp}) önceden güvenlik karantinasına alınmış.`
@@ -1667,7 +1713,9 @@ function classifyTraffic(rawData, rawThresholds = {}) {
         }
     }
 
-    if (isQuarantined) {
+    if (isWhitelisted) {
+        recommendation = `Güvenli Liste (Whitelist) Kapsamında — Otomatik Karantina Uygulanmadı. (${whitelistItem.label || 'Güvenli IP'}) ${recommendation}`;
+    } else if (isQuarantined) {
         riskScore = Math.min(100, riskScore + 5);
         if (riskLevel === 'Düşük') riskLevel = 'Orta';
         recommendation = `[KARANTİNA UYARISI] ${data.sourceIp} karantina listesinde kayıtlı! ${recommendation}`;
@@ -1684,7 +1732,10 @@ function classifyTraffic(rawData, rawThresholds = {}) {
     return {
         input: data,
         thresholds: t,
+        isWhitelisted,
+        whitelistInfo: whitelistItem ? { ip: whitelistItem.ip, label: whitelistItem.label } : null,
         isQuarantined,
+        quarantineTriggerCount: quarantineItem ? (quarantineItem.triggerCount || 1) : 0,
         attackType,
         riskLevel,
         riskScore,
@@ -1714,6 +1765,7 @@ function saveLog(source, input, result) {
             riskLevel: result.riskLevel,
             riskScore: result.riskScore,
             confidence: result.confidence,
+            isWhitelisted: Boolean(result.isWhitelisted),
             recommendation: result.recommendation,
             decisionPath: result.decisionPath,
             counterfactuals: result.counterfactuals,
@@ -1726,9 +1778,13 @@ function saveLog(source, input, result) {
 // API Rotaları
 app.post('/api/analyze', (req, res) => {
     try {
-        const { thresholds, ...payload } = req.body || {};
+        const { thresholds, analysisSource, ...payload } = req.body || {};
         const result = classifyTraffic(payload, thresholds);
-        saveLog('Manuel Analiz', result.input, result);
+        const sourceLabel = analysisSource ? String(analysisSource).trim() : 'Manuel Analiz';
+        const shouldSaveLog = req.body?.skipLog ? false : true;
+        if (shouldSaveLog) {
+            saveLog(sourceLabel, result.input, result);
+        }
         res.json(result);
     } catch (err) {
         console.error('Analiz hatası:', err);
@@ -2127,9 +2183,21 @@ app.get('/api/quarantine', (req, res) => {
 
 app.post('/api/quarantine', (req, res) => {
     try {
-        const { ip, reason } = req.body || {};
+        const { ip, reason, auto } = req.body || {};
         if (!ip || !String(ip).trim()) return res.status(400).json({ error: 'IP adresi gerekli.' });
         const cleanIp = String(ip).trim();
+
+        const whitelist = readJsonSafe(whitelistFilePath);
+        const isWhitelisted = whitelist.some(w => w.ip === cleanIp);
+        if (isWhitelisted) {
+            if (auto) {
+                return res.json(readJsonSafe(quarantineFilePath));
+            }
+            return res.status(400).json({
+                error: `${cleanIp} Güvenli IP Listesi (Whitelist) kapsamındadır. Yanlış pozitif koruması nedeniyle karantinaya alınamaz.`
+            });
+        }
+
         const list = readJsonSafe(quarantineFilePath);
         const existingIndex = list.findIndex(i => i.ip === cleanIp);
 
@@ -2171,6 +2239,60 @@ app.delete('/api/quarantine/:ip', (req, res) => {
     } catch (err) {
         console.error('Karantina silme hatası:', err);
         res.status(500).json({ error: 'Karantina kaydı silinirken hata oluştu: ' + err.message });
+    }
+});
+
+// Güvenli IP Listesi (Whitelist) Yönetimi Uç Noktaları
+app.get('/api/whitelist', (req, res) => {
+    try {
+        res.json(readJsonSafe(whitelistFilePath));
+    } catch (err) {
+        res.status(500).json({ error: 'Whitelist kayıtları okunamadı.' });
+    }
+});
+
+app.post('/api/whitelist', (req, res) => {
+    try {
+        const { ip, label } = req.body || {};
+        if (!ip || !String(ip).trim()) return res.status(400).json({ error: 'IP adresi gerekli.' });
+        const cleanIp = String(ip).trim();
+        const list = readJsonSafe(whitelistFilePath);
+        const existingIndex = list.findIndex(i => i.ip === cleanIp);
+
+        const isPrivate = isPrivateIp(cleanIp);
+        const ipScope = isPrivate ? 'Yerel Ağ (Özel IP - RFC 1918)' : 'Dış Ağ (Genel IP)';
+
+        if (existingIndex >= 0) {
+            list[existingIndex].label = label ? String(label).trim() : list[existingIndex].label;
+            list[existingIndex].isPrivate = isPrivate;
+            list[existingIndex].ipScope = ipScope;
+        } else {
+            list.unshift({
+                ip: cleanIp,
+                label: label ? String(label).trim() : 'Güvenli IP (Manuel)',
+                isPrivate,
+                ipScope,
+                addedAt: new Date().toISOString()
+            });
+        }
+
+        writeJsonSafe(whitelistFilePath, list, 200);
+        res.json(list);
+    } catch (err) {
+        console.error('Whitelist ekleme hatası:', err);
+        res.status(500).json({ error: 'Whitelist işlemi başarısız: ' + err.message });
+    }
+});
+
+app.delete('/api/whitelist/:ip', (req, res) => {
+    try {
+        const target = decodeURIComponent(req.params.ip);
+        const updated = readJsonSafe(whitelistFilePath).filter(i => i.ip !== target);
+        writeJsonSafe(whitelistFilePath, updated, 200);
+        res.json(updated);
+    } catch (err) {
+        console.error('Whitelist silme hatası:', err);
+        res.status(500).json({ error: 'Whitelist kaydı silinirken hata oluştu: ' + err.message });
     }
 });
 

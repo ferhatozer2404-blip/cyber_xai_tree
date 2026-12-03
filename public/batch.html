@@ -26,6 +26,7 @@
         </div>
         <nav class="nav-links">
             <a class="nav-link" href="/index.html">Tekil Analiz</a>
+            <a class="nav-link" href="/simulator.html">Canlı Trafik / Simülatör</a>
             <a class="nav-link active" href="/batch.html">CSV Toplu Analiz</a>
             <a class="nav-link" href="/logs.html">Log ve Karantina Kayıtları</a>
         </nav>
@@ -194,9 +195,14 @@
                     <!-- Ana Sonuç Tablosu -->
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
                         <div class="section-label" style="margin-bottom:0;">Toplu Sınıflandırma Tablosu</div>
-                        <button type="button" class="btn-outline" onclick="exportBatchResultsCSV()">
-                            Sonuçları CSV Olarak İndir
-                        </button>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn-outline" style="color:#3b82f6; border-color:#3b82f6;" onclick="openIncidentReportModal('batch')">
+                                Güvenlik Olay Raporu
+                            </button>
+                            <button type="button" class="btn-outline" onclick="exportBatchResultsCSV()">
+                                Sonuçları CSV Olarak İndir
+                            </button>
+                        </div>
                     </div>
 
                     <div class="table-wrap">
