@@ -1557,18 +1557,22 @@ function getShortAttackTypeName(type = '') {
 }
 
 function resolveActiveNodeIds(activeNodeIds = [], attackType = '', decisionSteps = []) {
+    if ((!activeNodeIds || activeNodeIds.length === 0) && !attackType && (!decisionSteps || decisionSteps.length === 0)) {
+        return [];
+    }
     if (Array.isArray(activeNodeIds) && activeNodeIds.length >= 2) {
         return [...activeNodeIds];
     }
     if (Array.isArray(decisionSteps) && decisionSteps.length > 0) {
         const fromSteps = ['root'];
         decisionSteps.forEach(s => {
-            if (s.nodeId && s.nodeId !== 'root' && s.nodeId !== 'quarantine' && !fromSteps.includes(s.nodeId)) {
+            if (s.nodeId && s.nodeId !== 'root' && s.nodeId !== 'quarantine' && s.nodeId !== 'whitelist' && !fromSteps.includes(s.nodeId)) {
                 fromSteps.push(s.nodeId);
             }
         });
         if (fromSteps.length >= 2) return fromSteps;
     }
+    if (!attackType) return [];
     const shortName = getShortAttackTypeName(attackType);
     return ATTACK_TYPE_NODE_PATHS[shortName] || ATTACK_TYPE_NODE_PATHS[attackType] || ['root', 'node_bf_check', 'node_scan_check', 'node_auth_check', 'leaf_normal'];
 }
@@ -1600,11 +1604,11 @@ async function loadInitialTreeTopology() {
             lastSingleAnalysisResult.decisionPath
         );
     } else {
-        renderInteractiveTreeSvg(['root', 'node_bf_check', 'node_scan_check', 'node_auth_check', 'leaf_normal'], 'Normal Trafik');
+        renderInteractiveTreeSvg([], '', []);
     }
 }
 
-function renderInteractiveTreeSvg(activeNodeIds = [], attackType = 'Normal Trafik', decisionSteps = [], targetSvgId = 'decisionTreeSvg', targetBadgeId = 'activePathSummaryBadge') {
+function renderInteractiveTreeSvg(activeNodeIds = [], attackType = '', decisionSteps = [], targetSvgId = 'decisionTreeSvg', targetBadgeId = 'activePathSummaryBadge') {
     const svg = document.getElementById(targetSvgId);
     if (!svg) return;
 
@@ -1612,13 +1616,15 @@ function renderInteractiveTreeSvg(activeNodeIds = [], attackType = 'Normal Trafi
     currentActiveNodeIds = resolvedIds;
     const activeSet = new Set(resolvedIds);
 
-    const shortName = getShortAttackTypeName(attackType);
+    const shortName = attackType ? getShortAttackTypeName(attackType) : '';
 
-    // Durum rozetini dinamik güncelle: "Aktif Yol: X Düğüm (Sınıf)"
+    // Durum rozetini dinamik güncelle: "Aktif Yol: X Düğüm (Sınıf)" veya "Analiz Bekleniyor"
     const badge = document.getElementById(targetBadgeId);
     if (badge) {
         badge.style.display = 'inline-flex';
-        badge.innerText = `Aktif Yol: ${resolvedIds.length} Düğüm (${shortName})`;
+        badge.innerText = resolvedIds.length > 0
+            ? `Aktif Yol: ${resolvedIds.length} Düğüm (${shortName})`
+            : 'Aktif Yol: Analiz Bekleniyor';
     }
 
     let html = '';
@@ -1728,7 +1734,7 @@ function switchConsoleTab(groupName, targetTabId) {
                 lastSingleAnalysisResult.decisionPath
             );
         } else {
-            renderInteractiveTreeSvg(['root', 'node_bf_check', 'node_scan_check', 'node_auth_check', 'leaf_normal'], 'Normal Trafik');
+            renderInteractiveTreeSvg([], '', []);
         }
     }
 
@@ -2324,21 +2330,18 @@ if (typeof window !== 'undefined') {
     });
 
     window.addEventListener('DOMContentLoaded', () => {
-        // Tekil Analiz sayfasında ilk açılışta canlı analizi ve topolojiyi yükle
+        // Tekil Analiz sayfasında ilk açılışta yalnızca topolojiyi (vurgusuz) ve global önem sıralamasını yükle
         if (document.getElementById('decisionTreeSvg')) {
             loadInitialTreeTopology();
             renderGlobalVsLocalImportance(null);
-            setTimeout(() => {
-                analyzeTraffic(true);
-            }, 60);
             initLiveInputListeners();
         }
 
-        // Canlı Trafik Simülatörü sayfasında ilk açılışta ağaç topolojisini çiz
+        // Canlı Trafik Simülatörü sayfasında ilk açılışta ağaç topolojisini vurgusuz çiz
         if (document.getElementById('simDecisionTreeSvg')) {
             renderInteractiveTreeSvg(
-                ['root', 'node_bf_check', 'node_scan_check', 'node_auth_check', 'leaf_normal'],
-                'Normal Trafik',
+                [],
+                '',
                 [],
                 'simDecisionTreeSvg',
                 'simActivePathSummaryBadge'

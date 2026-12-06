@@ -1,5 +1,19 @@
 [
   {
+    "ip": "185.220.101.42",
+    "label": "Güvenli IP (Manuel)",
+    "isPrivate": false,
+    "ipScope": "Dış Ağ (Genel IP)",
+    "addedAt": "2026-12-06T18:13:04.897Z"
+  },
+  {
+    "ip": "91.132.44.19",
+    "label": "Güvenli IP (Manuel)",
+    "isPrivate": false,
+    "ipScope": "Dış Ağ (Genel IP)",
+    "addedAt": "2026-12-06T18:12:57.808Z"
+  },
+  {
     "ip": "192.168.1.10",
     "label": "Kurumsal Ağ Geçidi / Güvenli Sunucu",
     "isPrivate": true,
