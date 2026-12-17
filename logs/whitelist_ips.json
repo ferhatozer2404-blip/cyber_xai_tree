@@ -1,5 +1,12 @@
 [
   {
+    "ip": "192.128.26.34",
+    "label": "Güvenli IP (Manuel)",
+    "isPrivate": false,
+    "ipScope": "Dış Ağ (Genel IP)",
+    "addedAt": "2026-12-16T13:18:30.895Z"
+  },
+  {
     "ip": "185.220.101.42",
     "label": "Güvenli IP (Manuel)",
     "isPrivate": false,

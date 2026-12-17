@@ -2563,14 +2563,14 @@ function selectSimulatedFlow(idx) {
     }
 }
 
-async function processSimulatedFlow(payload) {
+async function processSimulatedFlow(payload, analysisSource = 'Canlı Trafik Simülatörü') {
     try {
         const res = await fetch('/api/analyze', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 ...payload,
-                analysisSource: 'Canlı Trafik Simülatörü',
+                analysisSource,
                 skipLog: false
             })
         });
@@ -2663,6 +2663,9 @@ function toggleLiveSimulator() {
         }
         showToast('Canlı trafik simülasyonu durduruldu.', 'info', 'Simülatör Durduruldu');
     } else {
+        if (realSniffRunning) {
+            stopRealNetworkSniffer(true);
+        }
         simRunning = true;
         if (btn) btn.innerText = 'Simülasyonu Durdur';
         if (badge) {
@@ -2673,6 +2676,127 @@ function toggleLiveSimulator() {
         simTimer = setInterval(generateSingleSimulatedFlow, 1800);
         showToast('Canlı trafik simülasyonu başlatıldı.', 'success', 'Simülatör Aktif');
     }
+}
+
+/* ==========================================================================
+   GERÇEK AĞ DİNLEME MODU (FastAPI + Scapy: http://127.0.0.1:8000/api/gercek-trafik)
+   ========================================================================== */
+const REAL_SNIFF_URL = 'http://127.0.0.1:8000/api/gercek-trafik';
+let realSniffTimer = null;
+let realSniffRunning = false;
+let realSniffPollInProgress = false;
+let lastRealWindowId = -1;
+
+function stopRealNetworkSniffer(silent = false) {
+    realSniffRunning = false;
+    clearInterval(realSniffTimer);
+    realSniffTimer = null;
+
+    const btn = document.getElementById('realSniffToggleBtn');
+    const badge = document.getElementById('simStatusBadge');
+    const notice = document.getElementById('realSniffNotice');
+
+    if (btn) {
+        btn.innerText = 'Gerçek Ağ Dinle';
+        btn.style.background = 'transparent';
+        btn.style.color = '#16a34a';
+    }
+    if (notice) notice.style.display = 'none';
+    if (badge && !simRunning) {
+        badge.innerText = 'Durduruldu';
+        badge.className = 'status-pill status-pill-neutral';
+    }
+    if (!silent) {
+        showToast('Gerçek ağ başlık dinleme modu durduruldu.', 'info', 'Gerçek Ağ Modu Durduruldu');
+    }
+}
+
+async function pollRealNetworkTraffic() {
+    if (!realSniffRunning || realSniffPollInProgress) return;
+    realSniffPollInProgress = true;
+
+    try {
+        const res = await fetch(REAL_SNIFF_URL);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!realSniffRunning) return;
+
+        const ipTag = document.getElementById('realSniffLocalIpTag');
+        if (ipTag && data.local_ip) {
+            ipTag.innerText = `(Yerel Arayüz IP: ${data.local_ip})`;
+        }
+
+        if (data.status === 'error' && data.error) {
+            showToast(data.error, 'error', 'Dinleyici Uyarısı');
+            stopRealNetworkSniffer(true);
+            return;
+        }
+
+        if (typeof data.window_id === 'number' && data.window_id <= lastRealWindowId) {
+            return;
+        }
+        lastRealWindowId = data.window_id;
+
+        const flows = Array.isArray(data.flows) ? data.flows : [];
+        for (const f of flows) {
+            if (!realSniffRunning) break;
+            const payload = {
+                sourceIp: f.kaynak_ip || '127.0.0.1',
+                packetSize: Number(f.paket_boyutu) || 0,
+                duration: Number(f.sure) || 0.05,
+                isKnownPort: String(f.port_turu || '').toLowerCase() === 'standart' ? 'true' : 'false',
+                failedLogins: Number(f.hatali_giris) || 0,
+                requestRate: Number(f.istek_hizi) || 0
+            };
+            await processSimulatedFlow(payload, 'Gerçek Ağ Dinleyici');
+        }
+    } catch (err) {
+        showToast(
+            'Yerel dinleyici servise (http://127.0.0.1:8000) bağlanılamadı. Önce "python sniffer_server.py" komutunu çalıştırın.',
+            'error',
+            'Dinleyici Servis Bağlantı Hatası'
+        );
+        stopRealNetworkSniffer(true);
+    } finally {
+        realSniffPollInProgress = false;
+    }
+}
+
+function toggleRealNetworkSniffer() {
+    if (realSniffRunning) {
+        stopRealNetworkSniffer(false);
+        return;
+    }
+
+    if (simRunning) {
+        simRunning = false;
+        clearInterval(simTimer);
+        simTimer = null;
+        const simBtn = document.getElementById('simToggleBtn');
+        if (simBtn) simBtn.innerText = 'Simülasyonu Başlat';
+    }
+
+    realSniffRunning = true;
+    lastRealWindowId = -1;
+
+    const btn = document.getElementById('realSniffToggleBtn');
+    const badge = document.getElementById('simStatusBadge');
+    const notice = document.getElementById('realSniffNotice');
+
+    if (btn) {
+        btn.innerText = 'Gerçek Ağı Durdur';
+        btn.style.background = '#16a34a';
+        btn.style.color = '#ffffff';
+    }
+    if (notice) notice.style.display = 'block';
+    if (badge) {
+        badge.innerText = 'Gerçek Ağ Dinleniyor (2 sn)';
+        badge.className = 'status-pill status-pill-active';
+    }
+
+    pollRealNetworkTraffic();
+    realSniffTimer = setInterval(pollRealNetworkTraffic, 2000);
+    showToast('Gerçek ağ başlık dinleme modu başlatıldı (2 saniyelik pencere).', 'success', 'Gerçek Ağ Modu Aktif');
 }
 
 function clearSimulatorFeed() {

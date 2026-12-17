@@ -1,5 +1,230 @@
 [
   {
+    "ip": "172.67.221.124",
+    "reason": "Şüpheli Yüksek Hızlı Paket Akışı",
+    "triggerCount": 1,
+    "isPrivate": false,
+    "ipScope": "Dış Ağ (Genel IP)",
+    "addedAt": "2026-12-16T13:16:09.687Z",
+    "lastSeen": "2026-12-16T13:16:09.687Z"
+  },
+  {
+    "ip": "172.20.192.1",
+    "reason": "Port Taraması ve Keşif Aktivitesi",
+    "triggerCount": 3,
+    "isPrivate": true,
+    "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+    "addedAt": "2026-12-16T12:36:11.393Z",
+    "lastSeen": "2026-12-16T12:36:45.387Z"
+  },
+  {
+    "ip": "155.133.229.4",
+    "reason": "Port Taraması ve Keşif Aktivitesi",
+    "triggerCount": 4,
+    "isPrivate": false,
+    "ipScope": "Dış Ağ (Genel IP)",
+    "addedAt": "2026-12-15T13:50:29.291Z",
+    "lastSeen": "2026-12-16T12:14:27.085Z"
+  },
+  {
+    "ip": "150.171.109.50",
+    "reason": "Büyük Veri Transferi (Yedekleme vb.)",
+    "triggerCount": 2,
+    "isPrivate": false,
+    "ipScope": "Dış Ağ (Genel IP)",
+    "addedAt": "2026-12-15T13:50:00.876Z",
+    "lastSeen": "2026-12-16T13:15:59.660Z"
+  },
+  {
+    "ip": "10.161.78.25",
+    "reason": "Port Taraması ve Keşif Aktivitesi",
+    "triggerCount": 5,
+    "isPrivate": true,
+    "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+    "addedAt": "2026-12-15T13:49:35.095Z",
+    "lastSeen": "2026-12-15T13:50:45.813Z"
+  },
+  {
+    "ip": "142.250.153.188",
+    "reason": "Port Taraması ve Keşif Aktivitesi",
+    "triggerCount": 1,
+    "isPrivate": false,
+    "ipScope": "Dış Ağ (Genel IP)",
+    "addedAt": "2026-12-15T13:47:28.523Z",
+    "lastSeen": "2026-12-15T13:47:28.523Z"
+  },
+  {
+    "ip": "10.45.98.143",
+    "reason": "Port Taraması ve Keşif Aktivitesi",
+    "triggerCount": 1,
+    "isPrivate": true,
+    "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+    "addedAt": "2026-12-15T13:47:28.344Z",
+    "lastSeen": "2026-12-15T13:47:28.344Z"
+  },
+  {
+    "ip": "10.161.78.244",
+    "reason": "Port Taraması ve Keşif Aktivitesi",
+    "triggerCount": 8,
+    "isPrivate": true,
+    "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+    "addedAt": "2026-12-15T12:44:32.337Z",
+    "lastSeen": "2026-12-16T12:14:33.122Z"
+  },
+  {
+    "ip": "74.125.128.188",
+    "reason": "Port Taraması ve Keşif Aktivitesi",
+    "triggerCount": 1,
+    "isPrivate": false,
+    "ipScope": "Dış Ağ (Genel IP)",
+    "addedAt": "2026-12-15T12:44:16.437Z",
+    "lastSeen": "2026-12-15T12:44:16.437Z"
+  },
+  {
+    "ip": "10.45.91.253",
+    "reason": "Port Taraması ve Keşif Aktivitesi",
+    "triggerCount": 1,
+    "isPrivate": true,
+    "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+    "addedAt": "2026-12-15T12:35:02.511Z",
+    "lastSeen": "2026-12-15T12:35:02.511Z"
+  },
+  {
+    "ip": "10.45.5.113",
+    "reason": "Port Taraması ve Keşif Aktivitesi",
+    "triggerCount": 1,
+    "isPrivate": true,
+    "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+    "addedAt": "2026-12-15T12:34:42.083Z",
+    "lastSeen": "2026-12-15T12:34:42.083Z"
+  },
+  {
+    "ip": "146.66.155.84",
+    "reason": "Port Taraması ve Keşif Aktivitesi",
+    "triggerCount": 2,
+    "isPrivate": false,
+    "ipScope": "Dış Ağ (Genel IP)",
+    "addedAt": "2026-12-15T12:34:41.886Z",
+    "lastSeen": "2026-12-15T12:44:32.400Z"
+  },
+  {
+    "ip": "146.66.155.85",
+    "reason": "Port Taraması ve Keşif Aktivitesi",
+    "triggerCount": 1,
+    "isPrivate": false,
+    "ipScope": "Dış Ağ (Genel IP)",
+    "addedAt": "2026-12-15T12:34:41.820Z",
+    "lastSeen": "2026-12-15T12:34:41.820Z"
+  },
+  {
+    "ip": "10.45.106.142",
+    "reason": "Port Taraması ve Keşif Aktivitesi",
+    "triggerCount": 1,
+    "isPrivate": true,
+    "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+    "addedAt": "2026-12-15T12:34:41.759Z",
+    "lastSeen": "2026-12-15T12:34:41.759Z"
+  },
+  {
+    "ip": "142.251.157.120",
+    "reason": "Büyük Veri Transferi (Yedekleme vb.)",
+    "triggerCount": 1,
+    "isPrivate": false,
+    "ipScope": "Dış Ağ (Genel IP)",
+    "addedAt": "2026-12-15T12:32:38.972Z",
+    "lastSeen": "2026-12-15T12:32:38.972Z"
+  },
+  {
+    "ip": "47.254.175.167",
+    "reason": "Port Taraması ve Keşif Aktivitesi",
+    "triggerCount": 8,
+    "isPrivate": false,
+    "ipScope": "Dış Ağ (Genel IP)",
+    "addedAt": "2026-12-15T12:31:22.866Z",
+    "lastSeen": "2026-12-15T13:48:03.894Z"
+  },
+  {
+    "ip": "142.250.145.188",
+    "reason": "Port Taraması ve Keşif Aktivitesi",
+    "triggerCount": 4,
+    "isPrivate": false,
+    "ipScope": "Dış Ağ (Genel IP)",
+    "addedAt": "2026-12-15T12:31:14.948Z",
+    "lastSeen": "2026-12-16T13:16:09.726Z"
+  },
+  {
+    "ip": "188.114.97.10",
+    "reason": "Şüpheli Yüksek Hızlı Paket Akışı",
+    "triggerCount": 1,
+    "isPrivate": false,
+    "ipScope": "Dış Ağ (Genel IP)",
+    "addedAt": "2026-12-15T12:30:44.865Z",
+    "lastSeen": "2026-12-15T12:30:44.865Z"
+  },
+  {
+    "ip": "47.91.72.149",
+    "reason": "Port Taraması ve Keşif Aktivitesi",
+    "triggerCount": 8,
+    "isPrivate": false,
+    "ipScope": "Dış Ağ (Genel IP)",
+    "addedAt": "2026-12-15T12:29:59.664Z",
+    "lastSeen": "2026-12-16T12:14:32.940Z"
+  },
+  {
+    "ip": "194.36.32.206",
+    "reason": "Büyük Veri Transferi (Yedekleme vb.)",
+    "triggerCount": 2,
+    "isPrivate": false,
+    "ipScope": "Dış Ağ (Genel IP)",
+    "addedAt": "2026-12-15T12:29:59.469Z",
+    "lastSeen": "2026-12-15T12:30:01.450Z"
+  },
+  {
+    "ip": "10.45.60.170",
+    "reason": "Port Taraması ve Keşif Aktivitesi",
+    "triggerCount": 12,
+    "isPrivate": true,
+    "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
+    "addedAt": "2026-12-15T12:29:57.683Z",
+    "lastSeen": "2026-12-16T13:16:41.042Z"
+  },
+  {
+    "ip": "146.75.2.172",
+    "reason": "Şüpheli Yüksek Hızlı Paket Akışı",
+    "triggerCount": 1,
+    "isPrivate": false,
+    "ipScope": "Dış Ağ (Genel IP)",
+    "addedAt": "2026-12-15T12:29:55.602Z",
+    "lastSeen": "2026-12-15T12:29:55.602Z"
+  },
+  {
+    "ip": "128.85.113.139",
+    "reason": "Büyük Veri Transferi (Yedekleme vb.)",
+    "triggerCount": 1,
+    "isPrivate": false,
+    "ipScope": "Dış Ağ (Genel IP)",
+    "addedAt": "2026-12-15T12:29:53.495Z",
+    "lastSeen": "2026-12-15T12:29:53.495Z"
+  },
+  {
+    "ip": "184.26.128.60",
+    "reason": "Şüpheli Yüksek Hızlı Paket Akışı",
+    "triggerCount": 3,
+    "isPrivate": false,
+    "ipScope": "Dış Ağ (Genel IP)",
+    "addedAt": "2026-12-15T12:29:53.465Z",
+    "lastSeen": "2026-12-15T12:29:57.460Z"
+  },
+  {
+    "ip": "103.45.78.12",
+    "reason": "Veri Sızdırma / Şüpheli Transfer",
+    "triggerCount": 5,
+    "isPrivate": false,
+    "ipScope": "Dış Ağ (Genel IP)",
+    "addedAt": "2026-12-13T15:09:44.095Z",
+    "lastSeen": "2026-12-16T14:06:22.070Z"
+  },
+  {
     "ip": "185.220.101.42",
     "reason": "Port Taraması ve Keşif Aktivitesi",
     "triggerCount": 5,
@@ -19,29 +244,29 @@
   },
   {
     "ip": "185.220.101.43",
-    "reason": "Kaba Kuvvet (Brute-Force) Saldırısı",
-    "triggerCount": 2,
+    "reason": "Port Taraması ve Keşif Aktivitesi",
+    "triggerCount": 5,
     "isPrivate": false,
     "ipScope": "Dış Ağ (Genel IP)",
     "addedAt": "2026-12-03T22:00:13.273Z",
-    "lastSeen": "2026-12-03T22:14:38.571Z"
+    "lastSeen": "2026-12-13T15:41:09.108Z"
   },
   {
     "ip": "45.83.64.11",
-    "reason": "Veri Sızdırma / Şüpheli Transfer",
-    "triggerCount": 3,
+    "reason": "DDoS / Flood Saldırısı",
+    "triggerCount": 5,
     "isPrivate": false,
     "ipScope": "Dış Ağ (Genel IP)",
     "addedAt": "2026-12-03T22:00:07.860Z",
-    "lastSeen": "2026-12-06T15:38:59.415Z"
+    "lastSeen": "2026-12-15T13:46:54.639Z"
   },
   {
     "ip": "172.16.40.88",
-    "reason": "Kaba Kuvvet (Brute-Force) Saldırısı",
-    "triggerCount": 4,
+    "reason": "DDoS / Flood Saldırısı",
+    "triggerCount": 5,
     "isPrivate": true,
     "ipScope": "Yerel Ağ (Özel IP - RFC 1918)",
     "addedAt": "2026-12-03T22:00:06.044Z",
-    "lastSeen": "2026-12-06T18:44:51.076Z"
+    "lastSeen": "2026-12-13T15:27:02.929Z"
   }
 ]

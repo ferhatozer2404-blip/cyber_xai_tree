@@ -74,6 +74,9 @@
                 <button type="button" class="btn-primary" id="simToggleBtn" onclick="toggleLiveSimulator()">
                     Simülasyonu Başlat
                 </button>
+                <button type="button" class="btn-outline" id="realSniffToggleBtn" style="color:#16a34a; border-color:#16a34a;" onclick="toggleRealNetworkSniffer()">
+                    Gerçek Ağ Dinle
+                </button>
                 <button type="button" class="btn-outline" onclick="generateSingleSimulatedFlow()">
                     Tek Akış Üret
                 </button>
@@ -81,6 +84,12 @@
                     Listeyi Temizle
                 </button>
             </div>
+        </div>
+
+        <!-- Gerçek Ağ Dinleme Gizlilik Bilgilendirmesi -->
+        <div id="realSniffNotice" class="whitelist-notice" style="display:none; margin-top:0; margin-bottom:14px;">
+            <strong>Gerçek Ağ Dinleme Aktif:</strong> Yalnızca yerel arayüz paket başlıkları izlenmektedir (İçerik/Payload okunmaz).
+            <span id="realSniffLocalIpTag" style="margin-left:8px; font-family:'JetBrains Mono',monospace; font-size:0.76rem; opacity:0.9;"></span>
         </div>
 
         <!-- Hızlı Demo Senaryo Butonları -->

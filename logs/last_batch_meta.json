@@ -1,8 +1,8 @@
 {
-  "totalLinesRead": 2,
-  "validRowsProcessed": 2,
+  "totalLinesRead": 9,
+  "validRowsProcessed": 9,
   "skippedRowsCount": 0,
   "datasetName": "Standart Türkçe Şema",
   "schemaMappingSummary": "Şema Eşleme: Standart Türkçe Şema (kaynak_ip -> Kaynak IP, paket_boyutu -> Paket Boyutu, sure -> Süre, bilinen_port -> Port Türü...)",
-  "lastAnalyzedAt": "2026-11-22T21:06:22.584Z"
+  "lastAnalyzedAt": "2026-12-16T13:17:35.941Z"
 }
