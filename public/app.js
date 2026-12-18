@@ -13,6 +13,11 @@ let cachedQuarantineList = [];
 let cachedWhitelistList = [];
 let currentQuarantineIps = new Set();
 let currentWhitelistIps = new Set();
+const ML_STATUS_URL = 'http://127.0.0.1:8000/api/ml-durum';
+const mlPredictionCache = new Map();
+let cachedCartMetrics = null;
+let lastActiveModelComparison = null;
+let mlApiUnavailableUntil = 0;
 
 function escapeHtml(str) {
     if (str === null || str === undefined) return '';
@@ -217,6 +222,211 @@ function getRiskStyles(risk) {
     return { badge: 'badge-low', banner: 'banner-low' };
 }
 
+function getActiveDecision(result) {
+    if (result && result.activeDecision) return result.activeDecision;
+    return {
+        modelName: 'Kural Tabanlı (4 Katman)',
+        prediction: result.attackType,
+        confidence: Number(result.confidence) || 0,
+        riskLevel: result.riskLevel,
+        riskScore: result.riskScore,
+        recommendation: result.recommendation
+    };
+}
+
+function getActiveClassMeta(prediction, fallback = {}) {
+    const classes = {
+        'Normal Trafik': { riskLevel: 'Düşük', riskScore: 10 },
+        'DDoS / Flood Saldırısı': { riskLevel: 'Yüksek', riskScore: 96 },
+        'Şüpheli Yüksek Hızlı Paket Akışı': { riskLevel: 'Orta', riskScore: 68 },
+        'Veri Sızdırma / Şüpheli Transfer': { riskLevel: 'Yüksek', riskScore: 89 },
+        'Büyük Veri Transferi (Yedekleme vb.)': { riskLevel: 'Orta', riskScore: 45 },
+        'Kaba Kuvvet (Brute-Force) Saldırısı': { riskLevel: 'Yüksek', riskScore: 93 },
+        'Port Taraması ve Keşif Aktivitesi': { riskLevel: 'Orta', riskScore: 74 },
+        'Kimlik Doğrulama Anomalisi': { riskLevel: 'Orta', riskScore: 69 }
+    };
+    return classes[prediction] || {
+        riskLevel: fallback.riskLevel || 'Düşük',
+        riskScore: fallback.riskScore || 10
+    };
+}
+
+function getMlFeatureValues(input = {}) {
+    const knownPort = input.isKnownPort !== undefined
+        ? ['true', '1', 'yes', 'evet', 'standart'].includes(String(input.isKnownPort).toLowerCase())
+        : ['true', '1', 'yes', 'evet', 'standart'].includes(String(input.port_turu || '').toLowerCase());
+    return {
+        paket_boyutu: Number(input.packetSize !== undefined ? input.packetSize : input.paket_boyutu) || 0,
+        sure: Number(input.duration !== undefined ? input.duration : input.sure) || 0,
+        istek_hizi: Number(input.requestRate !== undefined ? input.requestRate : input.istek_hizi) || 0,
+        hatali_giris: Number(input.failedLogins !== undefined ? input.failedLogins : input.hatali_giris) || 0,
+        port_turu: knownPort ? 'Standart' : 'Bilinmeyen'
+    };
+}
+
+function publishActiveModelDecision(decision) {
+    lastActiveModelComparison = decision.comparison;
+    cachedCartMetrics = decision.comparison.models || cachedCartMetrics;
+
+    const badge = document.getElementById('activeModelBadge');
+    if (badge) {
+        badge.innerText = `Aktif Model: ${decision.modelName} · Güven: %${Math.round(decision.confidence)}`;
+        badge.style.display = 'inline-flex';
+    }
+
+    try {
+        sessionStorage.setItem('latestActiveModelComparison', JSON.stringify(decision.comparison));
+    } catch {
+        // Storage is optional; the active page remains functional without it.
+    }
+    renderMlComparisonPanel(false);
+}
+
+async function aktifKararGetir(ozellikler, kuralSonuc, publish = true) {
+    const rulePrediction = kuralSonuc.attackType || 'Normal Trafik';
+    const ruleConfidence = Number(kuralSonuc.confidence) || 0;
+    const candidates = [{
+        modelName: 'Kural Tabanlı (4 Katman)',
+        prediction: rulePrediction,
+        confidence: ruleConfidence,
+        weightedF1: null,
+        selectionScore: ruleConfidence
+    }];
+
+    const cacheKey = JSON.stringify(ozellikler);
+    let apiData = mlPredictionCache.get(cacheKey);
+    if (!apiData && Date.now() >= mlApiUnavailableUntil) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 1800);
+        try {
+            const query = new URLSearchParams(ozellikler);
+            const response = await fetch(`${ML_STATUS_URL}?${query.toString()}`, { signal: controller.signal });
+            const data = await response.json();
+            if (!response.ok || !Array.isArray(data.models) || !data.prediction) {
+                throw new Error('ML endpoint is unavailable');
+            }
+            apiData = data;
+            mlPredictionCache.set(cacheKey, data);
+            cachedCartMetrics = data.models;
+        } catch {
+            mlApiUnavailableUntil = Date.now() + 5000;
+        } finally {
+            clearTimeout(timeoutId);
+        }
+    }
+
+    if (apiData) {
+        const metricsByDepth = {};
+        apiData.models.forEach(model => {
+            metricsByDepth[Number(model.max_depth)] = Number(model.weighted_f1);
+        });
+        [4, 6].forEach(depth => {
+            const prediction = apiData.prediction[`cart_model_d${depth}`];
+            const confidence = Number(prediction && prediction.confidence);
+            const weightedF1 = metricsByDepth[depth];
+            if (!prediction || !prediction.class || !Number.isFinite(confidence) || !Number.isFinite(weightedF1)) return;
+            candidates.push({
+                modelName: `CART (d${depth})`,
+                prediction: prediction.class,
+                confidence,
+                weightedF1,
+                selectionScore: confidence * weightedF1
+            });
+        });
+    }
+
+    const winner = candidates.reduce((best, candidate) =>
+        candidate.selectionScore > best.selectionScore ? candidate : best
+    );
+    const meta = getActiveClassMeta(winner.prediction, kuralSonuc);
+    const recommendation = winner.prediction === rulePrediction
+        ? (kuralSonuc.recommendation || 'Standart izleme yeterlidir.')
+        : ((typeof INCIDENT_REMEDIATIONS !== 'undefined' && INCIDENT_REMEDIATIONS[winner.prediction])
+            || `Seçilen modelin sınıflandırması: ${winner.prediction}.`);
+    const comparison = {
+        candidates,
+        winner,
+        models: apiData ? apiData.models : (cachedCartMetrics || [])
+    };
+    const decision = { ...winner, ...meta, recommendation, comparison };
+    if (publish) publishActiveModelDecision(decision);
+    return decision;
+}
+
+function renderMlComparisonPanel(showPanel = false) {
+    const panel = document.getElementById('mlComparisonPanel');
+    const status = document.getElementById('mlComparisonStatus');
+    const results = document.getElementById('mlComparisonResults');
+    if (!panel || !status || !results) return;
+
+    if (showPanel) panel.style.display = 'block';
+    const candidates = lastActiveModelComparison && lastActiveModelComparison.candidates;
+    const models = (lastActiveModelComparison && lastActiveModelComparison.models) || cachedCartMetrics || [];
+    if (candidates && candidates.length) {
+        const winner = lastActiveModelComparison.winner;
+        status.innerText = `Son analiz kazananı: ${winner.modelName} — ${winner.prediction}`;
+        results.innerHTML = `
+            <div class="table-wrap">
+                <table class="logs-table">
+                    <thead><tr><th>Model</th><th>Tahmin</th><th>Güven</th><th>Weighted F1</th><th>Seçim Skoru</th><th>Seçim</th></tr></thead>
+                    <tbody>${candidates.map(candidate => `
+                        <tr>
+                            <td>${escapeHtml(candidate.modelName)}</td>
+                            <td>${escapeHtml(candidate.prediction)}</td>
+                            <td>%${Math.round(candidate.confidence)}</td>
+                            <td>${candidate.weightedF1 === null ? '—' : `%${(candidate.weightedF1 * 100).toFixed(2)}`}</td>
+                            <td>%${candidate.selectionScore.toFixed(2)}</td>
+                            <td>${candidate.modelName === winner.modelName ? '<strong>En iyi</strong>' : '—'}</td>
+                        </tr>
+                    `).join('')}</tbody>
+                </table>
+            </div>`;
+    } else {
+        status.innerText = 'Henüz analiz tahmini yok.';
+    }
+
+    if (models.length) {
+        results.innerHTML += `
+            <div class="table-wrap" style="margin-top:10px;">
+                <table class="logs-table">
+                    <thead><tr><th>CART Modeli</th><th>Accuracy</th><th>Weighted F1</th><th>Düğüm</th><th>Gerçek Derinlik</th></tr></thead>
+                    <tbody>${models.map(model => `
+                        <tr>
+                            <td>CART (max_depth=${escapeHtml(model.max_depth)})</td>
+                            <td>%${(Number(model.accuracy) * 100).toFixed(1)}</td>
+                            <td>%${(Number(model.weighted_f1) * 100).toFixed(2)}</td>
+                            <td>${escapeHtml(model.node_count)}</td>
+                            <td>${escapeHtml(model.depth)}</td>
+                        </tr>
+                    `).join('')}</tbody>
+                </table>
+            </div>`;
+    }
+}
+
+if (typeof window !== 'undefined') {
+    window.addEventListener('DOMContentLoaded', () => {
+        try {
+            const saved = sessionStorage.getItem('latestActiveModelComparison');
+            if (saved) {
+                lastActiveModelComparison = JSON.parse(saved);
+                cachedCartMetrics = lastActiveModelComparison.models || null;
+                const winner = lastActiveModelComparison.winner;
+                if (winner) {
+                    const badge = document.getElementById('activeModelBadge');
+                    if (badge) {
+                        badge.innerText = `Aktif Model: ${winner.modelName} · Güven: %${Math.round(winner.confidence)}`;
+                        badge.style.display = 'inline-flex';
+                    }
+                }
+                renderMlComparisonPanel(false);
+            }
+        } catch {
+            // A stale session comparison is non-blocking.
+        }
+    });
+}
+
 function isValidIpv4(ip) {
     if (!ip || typeof ip !== 'string') return false;
     const parts = ip.trim().split('.');
@@ -378,9 +588,11 @@ async function analyzeTraffic(silent = false) {
             return;
         }
 
+        result.activeDecision = await aktifKararGetir(getMlFeatureValues(result.input || payload), result);
         lastSingleAnalysisResult = result;
 
-        const styles = getRiskStyles(result.riskLevel);
+        const activeDecision = result.activeDecision;
+        const styles = getRiskStyles(activeDecision.riskLevel);
         const emptyState = document.getElementById('emptyState');
         const resultArea = document.getElementById('resultArea');
 
@@ -392,20 +604,20 @@ async function analyzeTraffic(silent = false) {
         if (banner) banner.className = 'result-banner ' + styles.banner;
 
         const typeEl = document.getElementById('resType');
-        if (typeEl) typeEl.innerText = result.attackType;
+        if (typeEl) typeEl.innerText = activeDecision.prediction;
 
         const riskEl = document.getElementById('resRisk');
         if (riskEl) {
-            riskEl.innerText = `${result.riskLevel} Risk`;
+            riskEl.innerText = `${activeDecision.riskLevel} Risk`;
             riskEl.className = 'risk-badge ' + styles.badge;
         }
 
         // 2. 4'lü Metrikler
         const scoreEl = document.getElementById('resScore');
-        if (scoreEl) scoreEl.innerText = `${result.riskScore} / 100`;
+        if (scoreEl) scoreEl.innerText = `${activeDecision.riskScore} / 100`;
 
         const confEl = document.getElementById('resConfidence');
-        if (confEl) confEl.innerText = `%${result.confidence}`;
+        if (confEl) confEl.innerText = `%${Math.round(activeDecision.confidence)}`;
 
         const sens = result.boundarySensitivity;
         const stabSub = document.getElementById('resStabilitySub');
@@ -442,7 +654,7 @@ async function analyzeTraffic(silent = false) {
         // 3. SOC Önerisi (İç Ağ Uyarılı)
         const recEl = document.getElementById('resRecommendation');
         if (recEl) {
-            let recText = result.recommendation;
+            let recText = activeDecision.recommendation;
             if (result.socPlaybook && result.socPlaybook.privateWarning) {
                 recText = `[İç Ağ IP Uyarısı: ${result.input.sourceIp} yerel ağa (RFC 1918) aittir] ${recText}`;
             }
@@ -496,8 +708,8 @@ async function analyzeTraffic(silent = false) {
             const finalCard = document.createElement('div');
             finalCard.className = 'tree-final-card';
             finalCard.innerHTML = `
-                <span style="font-size:0.84rem; font-weight:700; color:var(--text-primary);">Sınıflandırma Kararı: ${escapeHtml(result.attackType)}</span>
-                <span class="risk-badge ${styles.badge}">${escapeHtml(result.riskLevel)}</span>
+                <span style="font-size:0.84rem; font-weight:700; color:var(--text-primary);">Sınıflandırma Kararı: ${escapeHtml(activeDecision.prediction)}</span>
+                <span class="risk-badge ${styles.badge}">${escapeHtml(activeDecision.riskLevel)}</span>
             `;
             flowContainer.appendChild(finalCard);
             pathEl.appendChild(flowContainer);
@@ -877,6 +1089,42 @@ function downloadSampleCSV() {
     showToast('Örnek etiketli CSV veri seti indirildi.', 'success', 'Dosya Hazır');
 }
 
+async function applyActiveDecisionsToBatch(results) {
+    let nextIndex = 0;
+    const worker = async () => {
+        while (nextIndex < results.length) {
+            const index = nextIndex++;
+            const item = results[index];
+            item.activeDecision = await aktifKararGetir(
+                getMlFeatureValues(item.input || {}),
+                item,
+                false
+            );
+        }
+    };
+    const workers = Array.from({ length: Math.min(8, results.length) }, worker);
+    await Promise.all(workers);
+    if (results.length) publishActiveModelDecision(results[results.length - 1].activeDecision);
+}
+
+function getActiveBatchSummary(results) {
+    const summary = { total: results.length, highRisk: 0, mediumRisk: 0, lowRisk: 0 };
+    const classCounts = new Map();
+    results.forEach(item => {
+        const decision = getActiveDecision(item);
+        if (decision.riskLevel === 'Yüksek') summary.highRisk += 1;
+        else if (decision.riskLevel === 'Orta') summary.mediumRisk += 1;
+        else summary.lowRisk += 1;
+        classCounts.set(decision.prediction, (classCounts.get(decision.prediction) || 0) + 1);
+    });
+    const distribution = Array.from(classCounts.entries()).map(([className, count]) => ({
+        className,
+        count,
+        percentage: Number((count / Math.max(1, results.length) * 100).toFixed(1))
+    }));
+    return { summary, distribution };
+}
+
 async function uploadAndAnalyzeCSV() {
     const fileInput = document.getElementById('csvFileInput');
     const rawTextarea = document.getElementById('csvRawInput');
@@ -911,6 +1159,7 @@ async function uploadAndAnalyzeCSV() {
 
         await refreshQuarantineSet();
         lastBatchResults = data.results || [];
+        await applyActiveDecisionsToBatch(lastBatchResults);
         lastBatchQuality = lastBatchDataQuality = data.dataQuality || null;
         lastBatchSchemaMapping = data.schemaMapping || null;
         const resultArea = document.getElementById('csvResultArea');
@@ -955,10 +1204,11 @@ async function uploadAndAnalyzeCSV() {
         }
 
         // 2. Özet Kartları
-        document.getElementById('batchTotal').innerText = data.summary.total;
-        document.getElementById('batchHigh').innerText = data.summary.highRisk;
-        document.getElementById('batchMed').innerText = data.summary.mediumRisk;
-        document.getElementById('batchLow').innerText = data.summary.lowRisk;
+        const activeBatch = getActiveBatchSummary(lastBatchResults);
+        document.getElementById('batchTotal').innerText = activeBatch.summary.total;
+        document.getElementById('batchHigh').innerText = activeBatch.summary.highRisk;
+        document.getElementById('batchMed').innerText = activeBatch.summary.mediumRisk;
+        document.getElementById('batchLow').innerText = activeBatch.summary.lowRisk;
 
         // 3. Akademik Değerlendirme & Karışıklık Matrisi (Etiketli Veri Varsa)
         const evalBox = document.getElementById('evalBox');
@@ -1037,8 +1287,8 @@ async function uploadAndAnalyzeCSV() {
 
         // 4. Sınıf Dağılımı Tablosu
         const distTbody = document.getElementById('batchClassDistTable');
-        if (distTbody && data.classDistribution) {
-            distTbody.innerHTML = data.classDistribution.map(item => `
+        if (distTbody && activeBatch.distribution.length) {
+            distTbody.innerHTML = activeBatch.distribution.map(item => `
                 <tr>
                     <td><strong>${escapeHtml(item.className)}</strong></td>
                     <td>${item.count.toLocaleString('tr-TR')}</td>
@@ -1130,13 +1380,14 @@ function renderBatchTable() {
     tbody.innerHTML = '';
 
     lastBatchResults.forEach((item) => {
-        const styles = getRiskStyles(item.riskLevel);
+        const decision = getActiveDecision(item);
+        const styles = getRiskStyles(decision.riskLevel);
         const tr = document.createElement('tr');
 
         const actual = item.input.actualLabel || '';
         let matchBadge = '';
         if (actual) {
-            const pred = (item.attackType || '').toLowerCase();
+            const pred = (decision.prediction || '').toLowerCase();
             const act = actual.toLowerCase();
             const matched = pred.includes(act) || act.includes(pred);
             matchBadge = matched
@@ -1153,7 +1404,7 @@ function renderBatchTable() {
         } else if (isQuarantined) {
             actionHtml = `<span class="badge-quarantined">Zaten Karantinada</span>`;
         } else {
-            actionHtml = `<button type="button" class="btn-table-action btn-danger" onclick="quarantineIpFromRow('${escapeAttr(ip)}', '${escapeAttr(item.attackType)}')">Karantinaya Al</button>`;
+            actionHtml = `<button type="button" class="btn-table-action btn-danger" onclick="quarantineIpFromRow('${escapeAttr(ip)}', '${escapeAttr(decision.prediction)}')">Karantinaya Al</button>`;
         }
 
         tr.innerHTML = `
@@ -1164,10 +1415,13 @@ function renderBatchTable() {
             <td>${item.input.isKnownPort ? 'Standart' : 'Bilinmeyen'}</td>
             <td>${item.input.failedLogins}</td>
             <td>${item.input.requestRate} req/s</td>
-            <td style="font-family:'Inter',sans-serif; font-weight:700;">${escapeHtml(item.attackType)}</td>
+            <td style="font-family:'Inter',sans-serif; font-weight:700;">
+                ${escapeHtml(decision.prediction)}
+                <div class="status-pill" style="margin-top:4px; display:inline-flex; font-size:0.66rem;">Aktif Model: ${escapeHtml(decision.modelName)} · Güven: %${Math.round(decision.confidence)}</div>
+            </td>
             <td style="font-family:'Inter',sans-serif; color:var(--text-secondary);">${escapeHtml(actual || '-')}${matchBadge}</td>
-            <td>${item.riskScore} / 100</td>
-            <td><span class="risk-badge ${styles.badge}">${item.riskLevel}</span></td>
+            <td>${decision.riskScore} / 100</td>
+            <td><span class="risk-badge ${styles.badge}">${escapeHtml(decision.riskLevel)}</span></td>
             <td class="col-action">${actionHtml}</td>
         `;
         tbody.appendChild(tr);
@@ -1200,19 +1454,22 @@ function exportBatchResultsCSV() {
     ];
 
     const header = 'Kaynak IP,Ağ Kapsamı,Paket Boyutu (B),Süre (sn),Port Türü,Hatalı Giriş,İstek Hızı (req/s),Tahmin Sınıfı,Risk Seviyesi,Risk Skoru,Güven Skoru';
-    const lines = lastBatchResults.map((r) => [
-        `"${r.input.sourceIp}"`,
-        `"${r.input.ipScope}"`,
-        r.input.packetSize,
-        r.input.duration,
-        r.input.isKnownPort ? 'Standart Port' : 'Bilinmeyen Port',
-        r.input.failedLogins,
-        r.input.requestRate,
-        `"${r.attackType}"`,
-        r.riskLevel,
-        r.riskScore,
-        r.confidence
-    ].join(','));
+    const lines = lastBatchResults.map((r) => {
+        const decision = getActiveDecision(r);
+        return [
+            `"${r.input.sourceIp}"`,
+            `"${r.input.ipScope}"`,
+            r.input.packetSize,
+            r.input.duration,
+            r.input.isKnownPort ? 'Standart Port' : 'Bilinmeyen Port',
+            r.input.failedLogins,
+            r.input.requestRate,
+            `"${decision.prediction}"`,
+            decision.riskLevel,
+            decision.riskScore,
+            Math.round(decision.confidence)
+        ].join(',');
+    });
 
     const csvOutput = '\uFEFF' + [...meta, header, ...lines].join('\r\n');
     const blob = new Blob([csvOutput], { type: 'text/csv;charset=utf-8;' });
@@ -1605,6 +1862,42 @@ async function loadInitialTreeTopology() {
         );
     } else {
         renderInteractiveTreeSvg([], '', []);
+    }
+}
+
+async function loadMlComparison() {
+    const button = document.getElementById('mlComparisonBtn');
+    const panel = document.getElementById('mlComparisonPanel');
+    const status = document.getElementById('mlComparisonStatus');
+    const results = document.getElementById('mlComparisonResults');
+    if (!panel || !status || !results) return;
+
+    renderMlComparisonPanel(true);
+    if (cachedCartMetrics) return;
+    if (button) button.disabled = true;
+
+    try {
+        const response = await fetch(ML_STATUS_URL);
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.detail || `HTTP ${response.status}`);
+        }
+        if (!Array.isArray(data.models) || data.models.length !== 2) {
+            throw new Error('API beklenen iki CART model metriğini döndürmedi.');
+        }
+
+        cachedCartMetrics = data.models;
+        if (lastActiveModelComparison) {
+            lastActiveModelComparison.models = data.models;
+        }
+        renderMlComparisonPanel(true);
+    } catch (error) {
+        status.innerText = 'Python ML API kullanılamıyor; analiz Kural Tabanlı (4 Katman) ile sürüyor.';
+        if (!lastActiveModelComparison) {
+            results.innerHTML = `<div class="whitelist-notice">${escapeHtml(error.message)}</div>`;
+        }
+    } finally {
+        if (button) button.disabled = false;
     }
 }
 
@@ -2470,14 +2763,15 @@ function renderSimulatorFeedTable() {
     tbody.innerHTML = simFeedItems.map((entry, idx) => {
         const res = entry.result;
         const inp = res.input || {};
-        const styles = getRiskStyles(res.riskLevel);
-        const isThreat = res.attackType !== 'Normal Trafik';
+        const decision = getActiveDecision(res);
+        const styles = getRiskStyles(decision.riskLevel);
+        const isThreat = decision.prediction !== 'Normal Trafik';
         const isSelected = idx === simSelectedIndex;
 
         let rowClass = 'sim-row';
         if (res.isWhitelisted) rowClass += ' sim-row-whitelist';
-        else if (res.riskLevel === 'Yüksek') rowClass += ' sim-row-threat';
-        else if (res.riskLevel === 'Orta') rowClass += ' sim-row-med';
+        else if (decision.riskLevel === 'Yüksek') rowClass += ' sim-row-threat';
+        else if (decision.riskLevel === 'Orta') rowClass += ' sim-row-med';
         if (isSelected) rowClass += ' sim-row-selected';
 
         let statusBadge = `<span style="color:var(--text-muted); font-size:0.75rem;">İzleniyor</span>`;
@@ -2501,8 +2795,11 @@ function renderSimulatorFeedTable() {
                 <td>${inp.isKnownPort ? 'Standart' : 'Bilinmeyen'}</td>
                 <td>${inp.failedLogins}</td>
                 <td>${inp.requestRate} req/s</td>
-                <td style="font-weight:700;">${escapeHtml(res.attackType)}</td>
-                <td><span class="risk-badge ${styles.badge}">${escapeHtml(res.riskLevel)}</span></td>
+                <td style="font-weight:700;">
+                    ${escapeHtml(decision.prediction)}
+                    <div class="status-pill" style="margin-top:4px; display:inline-flex; font-size:0.66rem;">Aktif Model: ${escapeHtml(decision.modelName)} · Güven: %${Math.round(decision.confidence)}</div>
+                </td>
+                <td><span class="risk-badge ${styles.badge}">${escapeHtml(decision.riskLevel)}</span></td>
                 <td>${statusBadge}</td>
             </tr>
         `;
@@ -2516,6 +2813,7 @@ function selectSimulatedFlow(idx) {
     renderSimulatorFeedTable();
 
     const res = entry.result;
+    const decision = getActiveDecision(res);
     if (typeof renderInteractiveTreeSvg === 'function') {
         renderInteractiveTreeSvg(
             res.activeNodeIds,
@@ -2529,13 +2827,13 @@ function selectSimulatedFlow(idx) {
     const summaryEl = document.getElementById('simSelectedFlowSummary');
     if (summaryEl) {
         const wlText = res.isWhitelisted ? ' | Whitelist Korumalı' : '';
-        summaryEl.innerText = `${res.input.sourceIp} → ${res.attackType} (${res.riskLevel} Risk${wlText})`;
+        summaryEl.innerHTML = `${escapeHtml(res.input.sourceIp)} → ${escapeHtml(decision.prediction)} (${escapeHtml(decision.riskLevel)} Risk${escapeHtml(wlText)})`;
     }
 
     const pathEl = document.getElementById('simSelectedDecisionPath');
     if (pathEl) {
         const steps = res.decisionPath || [];
-        const styles = getRiskStyles(res.riskLevel);
+        const styles = getRiskStyles(decision.riskLevel);
         pathEl.innerHTML = steps.map((step, sIdx) => {
             const isYes = String(step.branch).toUpperCase() === 'EVET';
             const branchHtml = isYes
@@ -2556,8 +2854,8 @@ function selectSimulatedFlow(idx) {
             `;
         }).join('') + `
             <div class="tree-final-card">
-                <span style="font-size:0.84rem; font-weight:700; color:var(--text-primary);">Sınıflandırma Kararı: ${escapeHtml(res.attackType)}</span>
-                <span class="risk-badge ${styles.badge}">${escapeHtml(res.riskLevel)}</span>
+                <span style="font-size:0.84rem; font-weight:700; color:var(--text-primary);">Sınıflandırma Kararı: ${escapeHtml(decision.prediction)}</span>
+                <span class="risk-badge ${styles.badge}">${escapeHtml(decision.riskLevel)}</span>
             </div>
         `;
     }
@@ -2576,9 +2874,14 @@ async function processSimulatedFlow(payload, analysisSource = 'Canlı Trafik Sim
         });
         const result = await res.json();
         if (result.error) return;
+        result.activeDecision = await aktifKararGetir(
+            getMlFeatureValues(result.input || payload),
+            result
+        );
 
         simStats.total += 1;
-        const isThreat = result.attackType !== 'Normal Trafik';
+        const isThreat = result.activeDecision.prediction !== 'Normal Trafik';
+        const isRuleThreat = result.attackType !== 'Normal Trafik';
         if (isThreat) simStats.threats += 1;
 
         let quarantineState = 'none';
@@ -2586,7 +2889,7 @@ async function processSimulatedFlow(payload, analysisSource = 'Canlı Trafik Sim
 
         if (result.isWhitelisted) {
             simStats.whitelistProtected += 1;
-        } else if (isThreat && (result.riskLevel === 'Yüksek' || result.riskLevel === 'Orta')) {
+        } else if (isRuleThreat && (result.riskLevel === 'Yüksek' || result.riskLevel === 'Orta')) {
             const wasAlready = currentQuarantineIps.has(result.input.sourceIp);
             try {
                 const qRes = await fetch('/api/quarantine', {

@@ -92,6 +92,15 @@
             <span id="realSniffLocalIpTag" style="margin-left:8px; font-family:'JetBrains Mono',monospace; font-size:0.76rem; opacity:0.9;"></span>
         </div>
 
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <span id="activeModelBadge" class="status-pill" style="display:none;"></span>
+            <button type="button" class="btn-outline" id="mlComparisonBtn" onclick="loadMlComparison()">ML Karşılaştırma (CART)</button>
+        </div>
+        <div id="mlComparisonPanel" class="card" style="display:none; margin-bottom:14px; padding:14px;">
+            <div id="mlComparisonStatus" style="font-size:0.80rem; color:var(--text-secondary); margin-bottom:8px;"></div>
+            <div id="mlComparisonResults"></div>
+        </div>
+
         <!-- Hızlı Demo Senaryo Butonları -->
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">

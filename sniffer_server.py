@@ -11,9 +11,9 @@ import ipaddress
 import socket
 import threading
 import time
-from typing import Dict, List
+from typing import Dict, List, Optional
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 
@@ -217,6 +217,67 @@ def get_real_traffic():
         "privacy_note": "Yalnızca yerel arayüz paket başlıkları izlenmektedir (İçerik/Payload okunmaz).",
         "flows": flows
     }
+
+
+@app.get("/api/ml-durum")
+def get_ml_status(
+    paket_boyutu: Optional[float] = None,
+    sure: Optional[float] = None,
+    istek_hizi: Optional[float] = None,
+    hatali_giris: Optional[float] = None,
+    port_turu: Optional[str] = None,
+):
+    """CART karşılaştırma metriklerini ve isteğe bağlı sınıf tahminlerini döndürür."""
+    try:
+        from ml_engine import ensure_models, get_model_metrics, predict
+
+        models = ensure_models()
+        metrics = get_model_metrics(models)
+        best_depth = max(
+            models,
+            key=lambda depth: models[depth].ml_metrics_["weighted_f1"],
+        )
+        response = {
+            "models": metrics,
+            "prediction": None,
+            "cart_model_d4": None,
+            "cart_model_d6": None,
+            "en_iyi_model": f"CART (d{best_depth})",
+            "en_iyi_tahmin": None,
+            "en_iyi_guven": None,
+        }
+        values = {
+            "paket_boyutu": paket_boyutu,
+            "sure": sure,
+            "istek_hizi": istek_hizi,
+            "hatali_giris": hatali_giris,
+            "port_turu": port_turu,
+        }
+        provided = [value is not None for value in values.values()]
+        if any(provided) and not all(provided):
+            raise HTTPException(
+                status_code=422,
+                detail="Tahmin için beş özniteliğin tamamı gönderilmelidir.",
+            )
+        if all(provided):
+            try:
+                predictions = predict(models, values)
+                metrics_by_depth = {item["max_depth"]: item for item in metrics}
+                for depth in models:
+                    name = f"cart_model_d{depth}"
+                    predictions[name]["weighted_f1"] = metrics_by_depth[depth]["weighted_f1"]
+                    response[name] = predictions[name]
+                best_prediction = predictions[f"cart_model_d{best_depth}"]
+                response["prediction"] = predictions
+                response["en_iyi_tahmin"] = best_prediction["class"]
+                response["en_iyi_guven"] = best_prediction["confidence"]
+            except ValueError as exc:
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return response
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"ML modelleri yüklenemedi: {exc}") from exc
 
 
 if __name__ == "__main__":
