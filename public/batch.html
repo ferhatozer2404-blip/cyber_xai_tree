@@ -139,6 +139,15 @@
                 </div>
             </div>
 
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                <span id="activeModelBadge" class="status-pill" style="display:none;"></span>
+                <button type="button" class="btn-outline" id="mlComparisonBtn" onclick="loadMlComparison()">ML Karşılaştırma (CART)</button>
+            </div>
+            <div id="mlComparisonPanel" class="card" style="display:none; margin-bottom:14px; padding:14px;">
+                <div id="mlComparisonStatus" style="font-size:0.80rem; color:var(--text-secondary); margin-bottom:8px;"></div>
+                <div id="mlComparisonResults"></div>
+            </div>
+
             <!-- TOPLU ANALİZ KONSOLU: 4 ALT SEKME -->
             <div class="card console-card" data-tab-group="batch-analysis" style="padding:0;">
                 <div class="console-tab-bar">

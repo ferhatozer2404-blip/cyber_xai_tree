@@ -116,6 +116,7 @@
                     <div>
                         <div class="result-banner-label">Sınıflandırma Kararı</div>
                         <div id="resType" class="result-banner-title">Normal Trafik</div>
+                        <span id="activeModelBadge" class="status-pill" style="display:none; margin-top:5px;"></span>
                     </div>
                     <span id="resRisk" class="risk-badge badge-low">Düşük Risk</span>
                 </div>
@@ -249,6 +250,17 @@
 
         <!-- 2. SEKME: İNTERAKTİF KARAR AĞACI TOPOLOJİSİ -->
         <div class="console-tab-pane" id="tabSingleTree">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                <span class="status-pill" style="color:#3b82f6;">Kural Tabanlı (4 Katman)</span>
+                <button type="button" class="btn-outline" id="mlComparisonBtn" onclick="loadMlComparison()">
+                    ML Karşılaştırma (CART)
+                </button>
+            </div>
+            <div id="mlComparisonPanel" class="card" style="display:none; margin-bottom:14px; padding:14px;">
+                <div id="mlComparisonStatus" style="font-size:0.80rem; color:var(--text-secondary); margin-bottom:8px;"></div>
+                <div id="mlComparisonResults"></div>
+            </div>
+
             <!-- Ağaç Yapısal Metrikleri Barı -->
             <div class="tree-metrics-bar">
                 <div class="tree-metric-item">
